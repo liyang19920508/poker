@@ -1082,7 +1082,7 @@ async function processTurn() {
     showHumanOptions(pid);
   } else {
     startCountdown();
-    await delay(1000);
+    await delay(2000);
     stopCountdown();
     await aiDecision(pid);
   }
@@ -1371,7 +1371,7 @@ function doBet(pid, mult) {
 function dealOneCard(pid) {
   if (G.deck.length > 0) {
     const card = drawCard(G.deck);
-    card.faceUp = true;
+    card.faceUp = false;
     card.isFollowMark = false;
     G.players[pid].cards.push(card);
   } else {
@@ -1487,6 +1487,17 @@ async function afterBettingRoundComplete() {
 
   // 常规轮次：看是否还有下一轮
   if (G.currentCardRound < 5) {
+    // 揭示本轮新发的牌（第4/5张）
+    if (G.currentCardRound >= 3) {
+      G.players.forEach(p => {
+        if (p.cards.length > G.currentCardRound && !p.cards[G.currentCardRound].isFollowMark) {
+          p.cards[G.currentCardRound].faceUp = true;
+        }
+      });
+      renderTable();
+      addLog(`第${G.currentCardRound + 1}张牌已揭示`, 'system-log');
+      await delay(400);
+    }
     // 进入下一张牌轮次
     const nextRound = G.currentCardRound + 1;
     addLog(`进入第${nextRound}张牌轮次`, 'system-log');
