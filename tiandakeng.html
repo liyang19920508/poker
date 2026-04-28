@@ -1081,7 +1081,9 @@ async function processTurn() {
   if (player.isHuman) {
     showHumanOptions(pid);
   } else {
-    await delay(800);
+    startCountdown();
+    await delay(1000);
+    stopCountdown();
     await aiDecision(pid);
   }
 }
@@ -1170,20 +1172,22 @@ let countdownTimer = null;
 let countdownSeconds = 60;
 const COUNTDOWN_LIMIT = 60;
 
-function startCountdown() {
-  countdownSeconds = COUNTDOWN_LIMIT;
+function showCountdownAt(pid, seconds) {
+  countdownSeconds = seconds;
   updateCountdownDisplay();
-
-  const cardsRow = document.querySelector('.player-bottom .cards-row');
+  const cardsRow = document.querySelector(`.player-${POSITIONS[pid]} .cards-row`);
   const overlay = document.getElementById('countdownOverlay');
-
   if (cardsRow && overlay) {
     const rect = cardsRow.getBoundingClientRect();
     overlay.style.left = (rect.left - 130) + 'px';
     overlay.style.top = (rect.top + 30) + 'px';
   }
-
   overlay.classList.remove('hidden');
+}
+
+function startCountdown() {
+  const pid = G.turnOrder[G.turnIndex];
+  showCountdownAt(pid, COUNTDOWN_LIMIT);
 
   if (countdownTimer) {
     clearInterval(countdownTimer);
