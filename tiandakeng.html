@@ -658,6 +658,7 @@ function createGameState(ante, startChips) {
     settled: false,
     noCardsLeft: false,     // 是否没牌了
     kickCount: 0,          // 踢注次数
+    decisiveDirection: 0,  // 决胜轮方向: 1=顺时针, -1=逆时针
   };
 }
 
@@ -732,15 +733,15 @@ function findFirstSpeaker(round) {
   return speaker;
 }
 
-// 从某个玩家开始，按顺时针生成发言顺序
-function buildTurnOrder(startId) {
+// 从某个玩家开始，按指定方向生成发言顺序 (direction: 1=顺时针, -1=逆时针)
+function buildTurnOrderDir(startId, direction, excludeId) {
   let order = [];
   let id = startId;
   for (let i = 0; i < 4; i++) {
-    if (!G.players[id].folded) {
+    if (!G.players[id].folded && id !== excludeId) {
       order.push(id);
     }
-    id = (id + 1) % 4;
+    id = (id + 4 + direction) % 4;
   }
   return order;
 }
@@ -962,6 +963,7 @@ async function startRound() {
   G.turnOrder = [];
   G.turnIndex = -1;
   G.kickCount = 0;
+  G.decisiveDirection = 0;
 
   G.players.forEach(p => {
     p.cards = [];
@@ -1026,7 +1028,7 @@ async function startBettingRound(cardRound) {
   }
 
   const speaker = findFirstSpeaker(cardRound);
-  G.turnOrder = buildTurnOrder(speaker);
+  G.turnOrder = buildTurnOrderDir(speaker, 1);
   G.firstSpeaker = speaker;
   G.turnIndex = 0;
   G.roundBetMultiplier = 0;
@@ -1042,16 +1044,22 @@ async function startDecisiveRound(kickMultiplier) {
   G.roundBetMultiplier = kickMultiplier;
   G.minBetMultiplier = kickMultiplier;
 
-  // 决胜轮次发言顺序：踢注者的下家开始顺时针
+  // 首次决胜轮逆时针，后续翻转方向
+  if (G.decisiveRoundNum === 1) {
+    G.decisiveDirection = -1;
+  } else {
+    G.decisiveDirection = -G.decisiveDirection;
+  }
+
   const kickerId = G.turnOrder[G.turnIndex];
-  // 从踢注者的下一个人开始
-  let nextStart = (kickerId + 1) % 4;
-  G.turnOrder = buildTurnOrder(nextStart);
-  // 踢注者自己应该是最后发言人，不在turnOrder开头
-  // buildTurnOrder已经从nextStart开始顺时针排，kickerId自然在最后
+  // 踢注者自动跟注新轮次的注额，跳过其发言
+  doCall(kickerId);
+  let nextStart = (kickerId + 4 + G.decisiveDirection) % 4;
+  G.turnOrder = buildTurnOrderDir(nextStart, G.decisiveDirection, kickerId);
   G.turnIndex = 0;
 
-  addLog(`—— 决胜轮次 ${G.decisiveRoundNum}（踢注 ${kickMultiplier} 倍）——`, 'important');
+  const dirName = G.decisiveDirection === 1 ? '顺时针' : '逆时针';
+  addLog(`—— 决胜轮次 ${G.decisiveRoundNum}（${dirName}，${kickMultiplier}倍）——`, 'important');
   renderTable();
   await processTurn();
 }
