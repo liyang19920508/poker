@@ -1139,6 +1139,7 @@ function showHumanOptions(pid) {
 }
 
 function buildBetUI(canFold) {
+  selectedBetMult = G.minBetMultiplier;
   let html = `<div class="bet-selector"><label>下注倍率：</label>`;
   for (let m = G.minBetMultiplier; m <= 3; m++) {
     const sel = m === G.minBetMultiplier ? 'selected' : '';
@@ -1154,6 +1155,8 @@ function buildBetUI(canFold) {
 
 function buildKickUI() {
   const minKick = G.roundBetMultiplier || G.minBetMultiplier;
+  selectedKickMult = minKick;
+  selectedBetMult = G.minBetMultiplier;
   let html = `<div class="bet-selector"><label>踢注倍率：</label>`;
   for (let m = minKick; m <= Math.min(3, minKick + 3); m++) {
     const sel = m === minKick ? 'selected' : '';
@@ -1315,14 +1318,14 @@ async function humanKick() {
   }
 
   G.kickCount++;
-  // 踢注 = 跟注 + 新倍率
+  // 踢注 = 先跟当前轮次，再发起决胜轮
   const callAmount = G.roundBetMultiplier * G.ante;
   if (callAmount > 0) {
     G.players[pid].chips -= callAmount;
     G.players[pid].totalBet += callAmount;
     G.pot += callAmount;
   }
-  addLog(`${G.players[pid].name} 踢注 ${mult} 倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
+  addLog(`${G.players[pid].name} 踢注 ${mult} 倍 (跟${callAmount}，决胜轮${mult}倍)！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
   showNotification(`${G.players[pid].name} 踢注 ${mult}倍！`);
   await delay(1000);
   await startDecisiveRound(mult);
@@ -1590,7 +1593,6 @@ async function aiDecision(pid) {
       return;
     } else {
       doFold(pid);
-      // 第5轮最后人弃牌 -> 级联
       await handleLastSpeakerCascade();
       return;
     }
