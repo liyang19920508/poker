@@ -1155,7 +1155,7 @@ function buildBetUI(canFold) {
 function buildKickUI() {
   const minKick = G.roundBetMultiplier || G.minBetMultiplier;
   let html = `<div class="bet-selector"><label>踢注倍率：</label>`;
-  for (let m = minKick; m <= minKick + 3; m++) {
+  for (let m = minKick; m <= Math.min(3, minKick + 3); m++) {
     const sel = m === minKick ? 'selected' : '';
     html += `<div class="bet-opt ${sel}" onclick="selectKick(this, ${m})" data-mult="${m}">${m}倍 (${m * G.ante})</div>`;
   }
@@ -1452,7 +1452,7 @@ async function aiLastSpeakerDecision(pid) {
   const canKick = G.kickCount < MAX_KICK_COUNT;
 
   if (strength > 0.7 && canKick) {
-    const mult = Math.max(G.roundBetMultiplier, G.minBetMultiplier);
+    const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
     doCall(pid);
     G.kickCount++;
     addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
@@ -1525,7 +1525,7 @@ async function aiDecision(pid) {
     if (isLast) {
       if (strength > 0.7 && canKick) {
         // 强牌踢注
-        const mult = Math.max(G.roundBetMultiplier, G.minBetMultiplier);
+        const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
         doCall(pid);
         G.kickCount++;
         addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
@@ -1575,7 +1575,7 @@ async function aiDecision(pid) {
   } else if (isLast && G.currentCardRound === 5) {
     // 第5轮最后发言人
     if (strength > 0.7 && canKick) {
-      const mult = Math.max(G.roundBetMultiplier, G.minBetMultiplier);
+      const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
       doCall(pid);
       G.kickCount++;
       addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
