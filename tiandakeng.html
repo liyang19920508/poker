@@ -368,6 +368,13 @@ body {
   height: 56px;
   font-size: 12px;
 }
+.modal .result-cards .card-empty {
+  width: 40px;
+  height: 56px;
+  background: rgba(255,255,255,0.05);
+  border: 1px dashed rgba(255,255,255,0.15);
+  border-radius: 4px;
+}
 .modal .result-cards .card .card-rank { font-size: 16px; }
 .modal .result-cards .card .card-suit { font-size: 11px; }
 
@@ -888,6 +895,18 @@ function cardHTML(card, small) {
     <span class="card-rank">${card.rank}</span>
     <span class="card-suit">${card.suit}</span>
   </div>`;
+}
+
+function renderResultCards(cards) {
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    if (i < cards.length) {
+      html += cardHTML(cards[i]);
+    } else {
+      html += '<div class="card card-empty"></div>';
+    }
+  }
+  return html;
 }
 
 // ========================================
@@ -1742,7 +1761,7 @@ function showResultModal(winners, pot, results) {
           <span class="hand-label">弃牌</span>
         </div>
         <div class="result-cards">
-          ${p.cards.map(c => cardHTML(c)).join('')}
+          ${renderResultCards(p.cards)}
         </div>
       </div>`;
     } else {
@@ -1755,7 +1774,7 @@ function showResultModal(winners, pot, results) {
           ${isWinner ? ' 👑' : ''}
         </div>
         <div class="result-cards">
-          ${p.cards.map(c => cardHTML(c)).join('')}
+          ${renderResultCards(p.cards)}
         </div>
       </div>`;
     }
