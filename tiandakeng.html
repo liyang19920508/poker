@@ -535,7 +535,7 @@ body {
     <div class="pot-display">
       奖池<br><span id="potAmount">0</span>
     </div>
-    <div class="deck-info">剩余 <span id="deckCount">24</span> 张牌</div>
+    <div class="deck-info" style="display:none">剩余 <span id="deckCount">24</span> 张牌</div>
   </div>
 </div>
 
@@ -553,7 +553,7 @@ body {
 <!-- 倒计时提示 -->
 <div class="countdown-overlay hidden" id="countdownOverlay">
   <div class="countdown-number" id="countdownNumber">60</div>
-  <div class="countdown-text">秒后自动操作</div>
+  <div class="countdown-text">s</div>
 </div>
 
 <!-- 剩余扑克区域 -->
@@ -1324,6 +1324,13 @@ async function humanFold() {
     return;
   }
 
+  // 常规轮次首发人弃牌：按牌面值顺时针重新确定发言顺序
+  if (!G.isDecisiveRound && G.turnIndex === 0) {
+    handleFirstSpeakerFold(pid);
+    await processTurn();
+    return;
+  }
+
   G.turnIndex++;
   await processTurn();
 }
@@ -1457,6 +1464,31 @@ function isLastSpeaker() {
 }
 
 // 最后发言人弃牌后，找到前一个未弃牌的人给予结算/踢注机会
+/**
+ * 常规轮次首发人弃牌：顺时针重新找牌面最大的玩家作为新首发人
+ */
+function handleFirstSpeakerFold(foldedPid) {
+  const round = G.currentCardRound;
+  let bestId = -1;
+  let bestVal = -1;
+  for (let i = 1; i <= 3; i++) {
+    const id = (foldedPid + i) % 4;
+    if (!G.players[id].folded) {
+      const val = getLatestFaceUpValue(G.players[id], round);
+      if (val > bestVal) {
+        bestVal = val;
+        bestId = id;
+      }
+    }
+  }
+  if (bestId === -1) return;
+  G.turnOrder = buildTurnOrderDir(bestId, 1);
+  G.firstSpeaker = bestId;
+  G.turnIndex = 0;
+  addLog(`${G.players[bestId].name} 成为新的首发人（明牌最大）`, 'system-log');
+  renderTable();
+}
+
 async function handleLastSpeakerCascade() {
   if (activePlayers().length <= 1) {
     await finishRound();
@@ -1627,6 +1659,9 @@ async function aiDecision(pid) {
     } else {
       if (strength < 0.15) {
         doFold(pid);
+        handleFirstSpeakerFold(pid);
+        await processTurn();
+        return;
       } else {
         const mult = decideBetMultiplier(strength);
         doBet(pid, mult);
