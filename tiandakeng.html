@@ -355,11 +355,13 @@ body {
   font-size: 14px;
 }
 .modal .result-row.winner { color: #ffd700; font-weight: bold; background: rgba(255,215,0,0.1); border-radius: 6px; }
+.modal .result-row.folded { opacity: 0.45; color: #888; }
+.modal .result-row.folded .hand-label { color: #777; }
 .modal .result-row .hand-label { color: #aaa; font-size: 12px; }
 .modal .result-cards {
   display: flex;
   gap: 3px;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .modal .result-cards .card {
   width: 40px;
@@ -1725,28 +1727,38 @@ function showResultModal(winners, pot, results) {
   const modal = document.getElementById('resultModal');
   const content = document.getElementById('resultContent');
 
-  const active = activePlayers();
   let html = `<h2>🏆 回合结算</h2>`;
 
-  if (results) {
-    // 展示所有未弃牌玩家的牌
-    for (let r of results) {
-      const isWinner = winners.includes(r.player);
+  // 展示所有玩家（包括弃牌玩家）
+  for (let i = 0; i < G.players.length; i++) {
+    const p = G.players[i];
+    const isWinner = winners.includes(p);
+
+    if (p.folded) {
+      // 弃牌玩家：灰色显示，展示牌
+      html += `<div class="result-row folded">
+        <div>
+          <strong>${p.name}</strong>
+          <span class="hand-label">弃牌</span>
+        </div>
+        <div class="result-cards">
+          ${p.cards.map(c => cardHTML(c)).join('')}
+        </div>
+      </div>`;
+    } else {
+      // 未弃牌玩家：正常显示，含牌型
+      const hand = evaluateHand(p);
       html += `<div class="result-row ${isWinner ? 'winner' : ''}">
         <div>
-          <strong>${r.player.name}</strong>
-          <span class="hand-label">${handTypeName(r.hand)}</span>
+          <strong>${p.name}</strong>
+          <span class="hand-label">${handTypeName(hand)}</span>
           ${isWinner ? ' 👑' : ''}
         </div>
         <div class="result-cards">
-          ${r.player.cards.map(c => cardHTML(c)).join('')}
+          ${p.cards.map(c => cardHTML(c)).join('')}
         </div>
       </div>`;
     }
-  } else {
-    html += `<div class="result-row winner">
-      <strong>${winners[0].name} 获胜（其他人弃牌）</strong>
-    </div>`;
   }
 
   if (winners.length === 1) {
