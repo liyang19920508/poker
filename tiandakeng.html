@@ -430,20 +430,18 @@ body {
 /* ===== 通知 ===== */
 .notification {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  z-index: 250;
+  pointer-events: none;
   background: rgba(0,0,0,0.9);
   border: 2px solid #ffd700;
   border-radius: 12px;
-  padding: 16px 32px;
-  font-size: 20px;
+  padding: 12px 24px;
+  font-size: 18px;
   color: #ffd700;
   font-weight: bold;
-  z-index: 250;
-  pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s;
+  white-space: nowrap;
 }
 .notification.show { opacity: 1; }
 
@@ -919,6 +917,31 @@ function toggleLog() {
 // ========================================
 function showNotification(msg, duration) {
   const el = document.getElementById('notification');
+  if (!el) return;
+
+  // 定位到当前发言玩家的牌下方
+  const pid = G.turnOrder[G.turnIndex];
+  const playerArea = document.querySelector(`.player-area.player-${POSITIONS[pid]}`);
+  if (playerArea) {
+    const rect = playerArea.getBoundingClientRect();
+    // 找到牌区域底部位置
+    const cardsRow = playerArea.querySelector('.cards-row');
+    let topPos;
+    if (cardsRow && cardsRow.getBoundingClientRect) {
+      const cardsRect = cardsRow.getBoundingClientRect();
+      topPos = cardsRect.bottom + 8;
+    } else {
+      topPos = rect.top + rect.height + 8;
+    }
+    el.style.left = (rect.left + rect.width / 2) + 'px';
+    el.style.top = topPos + 'px';
+    el.style.transform = 'translate(-50%, 0)';
+  } else {
+    el.style.left = '50%';
+    el.style.top = '50%';
+    el.style.transform = 'translate(-50%, -50%)';
+  }
+
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), duration || 1500);
@@ -1053,7 +1076,7 @@ async function startDecisiveRound(kickMultiplier) {
 
   const kickerId = G.turnOrder[G.turnIndex];
   // 踢注者自动跟注新轮次的注额，跳过其发言
-  doCall(kickerId);
+  doCall(kickerId, false);
   let nextStart = (kickerId + 4 + G.decisiveDirection) % 4;
   G.turnOrder = buildTurnOrderDir(nextStart, G.decisiveDirection, kickerId);
   G.turnIndex = 0;
@@ -1308,8 +1331,9 @@ async function humanSettle() {
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
   // 结算 = 跟注
-  doCall(pid);
+  doCall(pid, false);
   addLog(`${G.players[pid].name} 选择结算`, 'important');
+  showNotification(`${G.players[pid].name} 选择结算`);
   // 直接进入结算
   await finishRound();
 }
@@ -1349,13 +1373,14 @@ function doFold(pid) {
   renderTable();
 }
 
-function doCall(pid) {
+function doCall(pid, showNotify = true) {
   const amount = G.roundBetMultiplier * G.ante;
   if (amount > 0) {
     G.players[pid].chips -= amount;
     G.players[pid].totalBet += amount;
     G.pot += amount;
     addLog(`${G.players[pid].name} 跟注 ${amount}`);
+    if (showNotify) showNotification(`${G.players[pid].name} 跟注 ${amount}`);
   }
   // 如果是常规轮次且还有牌，发一张明牌
   if (!G.isDecisiveRound && G.currentCardRound <= 5 && G.players[pid].cards.length < 5) {
@@ -1372,6 +1397,7 @@ function doBet(pid, mult) {
   G.players[pid].totalBet += amount;
   G.pot += amount;
   addLog(`${G.players[pid].name} 下注 ${mult}倍 (${amount})`);
+  showNotification(`${G.players[pid].name} 下注 ${mult}倍 (${amount})`);
   // 首发人下注后也拿一张牌
   if (!G.isDecisiveRound && G.players[pid].cards.length < 5) {
     dealOneCard(pid);
@@ -1464,15 +1490,16 @@ async function aiLastSpeakerDecision(pid) {
 
   if (strength > 0.7 && canKick) {
     const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-    doCall(pid);
+    doCall(pid, false);
     G.kickCount++;
     addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
     showNotification(`${player.name} 踢注 ${mult}倍！`);
     await delay(800);
     await startDecisiveRound(mult);
   } else if (strength > 0.3) {
-    doCall(pid);
+    doCall(pid, false);
     addLog(`${player.name} 选择结算`, 'important');
+    showNotification(`${player.name} 选择结算`);
     await finishRound();
   } else {
     doFold(pid);
@@ -1537,7 +1564,7 @@ async function aiDecision(pid) {
       if (strength > 0.7 && canKick) {
         // 强牌踢注
         const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-        doCall(pid);
+        doCall(pid, false);
         G.kickCount++;
         addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
         showNotification(`${player.name} 踢注 ${mult}倍！`);
@@ -1546,8 +1573,9 @@ async function aiDecision(pid) {
         return;
       } else if (strength > 0.35) {
         // 结算
-        doCall(pid);
+        doCall(pid, false);
         addLog(`${player.name} 选择结算`, 'important');
+        showNotification(`${player.name} 选择结算`);
         await finishRound();
         return;
       } else {
@@ -1587,7 +1615,7 @@ async function aiDecision(pid) {
     // 第5轮最后发言人
     if (strength > 0.7 && canKick) {
       const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-      doCall(pid);
+      doCall(pid, false);
       G.kickCount++;
       addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
       showNotification(`${player.name} 踢注 ${mult}倍！`);
@@ -1595,8 +1623,9 @@ async function aiDecision(pid) {
       await startDecisiveRound(mult);
       return;
     } else if (strength > 0.3) {
-      doCall(pid);
+      doCall(pid, false);
       addLog(`${player.name} 选择结算`, 'important');
+      showNotification(`${player.name} 选择结算`);
       await finishRound();
       return;
     } else {
