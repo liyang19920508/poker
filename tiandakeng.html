@@ -1443,6 +1443,7 @@ function dealOneCard(pid) {
   } else {
     // 没牌了，跟分——跟上一位未弃牌玩家的最后一张牌
     G.noCardsLeft = true;
+    showNotification("没牌了，玩家选择跟分");
     let prevId = (pid - 1 + G.players.length) % G.players.length;
     while (prevId !== pid && G.players[prevId].folded) {
       prevId = (prevId - 1 + G.players.length) % G.players.length;
