@@ -12,7 +12,7 @@ Single-page poker game — one HTML file (`tiandakeng.html`) containing all HTML
 
 ## Game rules — 填大坑
 
-- 4 players (1 human + 3 AI), deck is 9/10/J/Q/K/A only (24 cards, no jokers)
+- 5 players (1 human + 4 AI), deck is 9/10/J/Q/K/A only (24 cards, no jokers)
 - Each round: ante → 2 face-down cards → 1 face-up card → betting round → optional 4th/5th card with betting
 - Hand rankings (by priority): bomb (four-of-a-kind) > triple > point sum
 - Special mechanics: "跟分牌" (follow card when deck is empty), "踢注" (kick/raise, max 5 times per round)
@@ -46,6 +46,6 @@ Monolithic — everything in a single `<script>` block (~1200 lines):
 
 - **Debug a rule**: Find the relevant async function (e.g., `startBettingRound` for betting flow, `finishRound` for settlement)
 - **Tweak AI difficulty**: Adjust thresholds in `calcHandStrength()` and `aiDecision()` (lines ~1500-1623)
-- **Change UI layout**: CSS is in the `<style>` block (lines 8-483), uses absolute positioning for player positions (bottom/left/top/right)
+- **Change UI layout**: CSS is in the `<style>` block (lines 8-483), uses absolute positioning for player positions (bottom/left/top-left/top-right/right)
 - **Modify betting limits**: Change `MAX_KICK_COUNT` (line 629) or multiplier ranges in `buildBetUI`/`buildKickUI`
 - **Test a scenario**: Set initial state directly in the console via `G = createGameState(...)` or modify `startRound()`

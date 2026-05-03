@@ -95,7 +95,8 @@ body {
 
 /* 玩家位置 */
 .player-bottom { bottom: 0; left: 50%; transform: translateX(-50%); }
-.player-top { top: 0; left: 50%; transform: translateX(-50%); }
+.player-top-left { top: 0; left: 22%; transform: translateX(-50%); }
+.player-top-right { top: 0; left: 78%; transform: translateX(-50%); }
 .player-left { top: 50%; left: 0; transform: translateY(-50%); }
 .player-right { top: 50%; right: 0; transform: translateY(-50%); }
 
@@ -579,9 +580,9 @@ const SUITS = ['♠','♥','♦','♣'];
 const SUIT_COLORS = {'♠':'black','♥':'red','♦':'red','♣':'black'};
 const RANKS = ['9','10','J','Q','K','A'];
 const RANK_VALUES = {'9':9,'10':10,'J':11,'Q':12,'K':13,'A':15};
-const PLAYER_NAMES = ['你','西家','北家','东家'];
-const PLAYER_EMOJIS = ['😎','🤖','🤖','🤖'];
-const POSITIONS = ['bottom','left','top','right'];
+const PLAYER_NAMES = ['你','西家','北家','东家','南家'];
+const PLAYER_EMOJIS = ['😎','🤖','🤖','🤖','🤖'];
+const POSITIONS = ['bottom','left','top-left','top-right','right'];
 
 // ========================================
 // 背景音乐（静态文件）
@@ -727,8 +728,8 @@ function findFirstSpeaker(round) {
   const active = activePlayerIds();
   let maxVal = -1;
   let speaker = active[0];
-  // 按顺时针顺序(0,1,2,3)找最大
-  for (let id of [0,1,2,3]) {
+  // 按顺时针顺序找最大
+  for (let id = 0; id < G.players.length; id++) {
     if (!G.players[id].folded) {
       const val = getLatestFaceUpValue(G.players[id], round);
       if (val > maxVal) {
@@ -744,11 +745,11 @@ function findFirstSpeaker(round) {
 function buildTurnOrderDir(startId, direction, excludeId) {
   let order = [];
   let id = startId;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < G.players.length; i++) {
     if (!G.players[id].folded && id !== excludeId) {
       order.push(id);
     }
-    id = (id + 4 + direction) % 4;
+    id = (id + G.players.length + direction) % G.players.length;
   }
   return order;
 }
@@ -1098,7 +1099,7 @@ async function startDecisiveRound(kickMultiplier) {
   const kickerId = G.turnOrder[G.turnIndex];
   // 踢注者自动跟注新轮次的注额，跳过其发言
   doCall(kickerId, false);
-  let nextStart = (kickerId + 4 + G.decisiveDirection) % 4;
+  let nextStart = (kickerId + G.players.length + G.decisiveDirection) % G.players.length;
   G.turnOrder = buildTurnOrderDir(nextStart, G.decisiveDirection, kickerId);
   G.turnIndex = 0;
 
@@ -1440,14 +1441,16 @@ function dealOneCard(pid) {
     card.isFollowMark = false;
     G.players[pid].cards.push(card);
   } else {
-    // 没牌了，跟分
+    // 没牌了，跟分——跟上一位未弃牌玩家的最后一张牌
     G.noCardsLeft = true;
-    // 创建一张虚拟的跟分牌（使用玩家手中最小的牌值）
-    const minCard = G.players[pid].cards.reduce((min, c) =>
-      cardValue(c) < cardValue(min) ? c : min, G.players[pid].cards[0]);
-    const followCard = { rank: minCard.rank, suit: minCard.suit, faceUp: true, isFollowMark: true };
+    let prevId = (pid - 1 + G.players.length) % G.players.length;
+    while (prevId !== pid && G.players[prevId].folded) {
+      prevId = (prevId - 1 + G.players.length) % G.players.length;
+    }
+    const srcCard = G.players[prevId].cards[G.players[prevId].cards.length - 1];
+    const followCard = { rank: srcCard.rank, suit: srcCard.suit, faceUp: true, isFollowMark: true };
     G.players[pid].cards.push(followCard);
-    addLog(`牌池已空，${G.players[pid].name} 获得跟分牌`, 'system-log');
+    addLog(`牌池已空，${G.players[pid].name} 跟分 ${srcCard.rank}${srcCard.suit}`, 'system-log');
   }
 }
 
@@ -1471,8 +1474,8 @@ function handleFirstSpeakerFold(foldedPid) {
   const round = G.currentCardRound;
   let bestId = -1;
   let bestVal = -1;
-  for (let i = 1; i <= 3; i++) {
-    const id = (foldedPid + i) % 4;
+  for (let i = 1; i < G.players.length; i++) {
+    const id = (foldedPid + i) % G.players.length;
     if (!G.players[id].folded) {
       const val = getLatestFaceUpValue(G.players[id], round);
       if (val > bestVal) {
