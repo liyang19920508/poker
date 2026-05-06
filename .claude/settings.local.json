@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "Bash(start *)",
-      "Bash(python3 *)"
+      "Bash(python3 *)",
+      "Bash(xxd)",
+      "Bash(python *)"
     ]
   }
 }

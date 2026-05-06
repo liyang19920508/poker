@@ -521,7 +521,7 @@ body {
   <span>填大坑 · 第 <span id="roundNum">1</span> 回合</span>
   <span class="pot">奖池: <span id="topPot">0</span></span>
   <span>底注: <span id="topAnte">20</span></span>
-  <button id="musicToggle" onclick="bgMusic.toggle()" style="background:none;border:none;font-size:18px;cursor:pointer;padding:0 10px;">🔇</button>
+  <button id="musicToggle" onclick="toggleSound()" style="background:none;border:none;font-size:18px;cursor:pointer;padding:0 10px;">🔇</button>
 </div>
 
 <!-- 背景音乐（静态文件） -->
@@ -628,6 +628,30 @@ const bgMusic = {
     }
   }
 };
+
+// ========================================
+// 音效播放
+// ========================================
+let soundEnabled = false;
+
+function playSound(filename) {
+  if (!soundEnabled) return;
+  const audio = new Audio(filename);
+  audio.volume = 0.5;
+  audio.play().catch(e => console.log('音效播放失败:', e));
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('musicToggle');
+  if (soundEnabled) {
+    bgMusic.start();
+    if (btn) btn.textContent = '🔊';
+  } else {
+    bgMusic.stop();
+    if (btn) btn.textContent = '🔇';
+  }
+}
 
 // ========================================
 // 游戏状态
@@ -987,9 +1011,11 @@ function startGame() {
   document.getElementById('gameLog').innerHTML = '';
   addLog('游戏开始！', 'system-log');
 
-  // 启动背景音乐
-  bgMusic.start();
-  bgMusic.updateMuteButton(true);
+  // 启动背景音乐（如果已开启音效）
+  if (soundEnabled) {
+    bgMusic.start();
+    bgMusic.updateMuteButton(true);
+  }
 
   startRound();
 }
@@ -1313,6 +1339,7 @@ function selectKick(el, mult) {
 }
 
 async function humanFold() {
+  playSound('static/qipai.mp3');
   stopCountdown();
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
@@ -1337,6 +1364,7 @@ async function humanFold() {
 }
 
 async function humanCall() {
+  playSound('static/gen.mp3');
   stopCountdown();
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
@@ -1346,16 +1374,19 @@ async function humanCall() {
 }
 
 async function humanBet() {
+  const mult = selectedBetMult || G.minBetMultiplier;
+  const betSounds = {1:'yibei', 2:'liangbei', 3:'sanbei'};
+  playSound('static/' + (betSounds[mult] || 'yibei') + '.mp3');
   stopCountdown();
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
-  const mult = selectedBetMult || G.minBetMultiplier;
   doBet(pid, mult);
   G.turnIndex++;
   await processTurn();
 }
 
 async function humanSettle() {
+  playSound('static/jiesuan.mp3');
   stopCountdown();
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
@@ -1368,6 +1399,7 @@ async function humanSettle() {
 }
 
 async function humanKick() {
+  playSound('static/tizhu.mp3');
   stopCountdown();
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
@@ -1546,6 +1578,7 @@ async function aiLastSpeakerDecision(pid) {
   const canKick = G.kickCount < MAX_KICK_COUNT;
 
   if (strength > 0.7 && canKick) {
+    playSound('static/tizhu.mp3');
     const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
     doCall(pid, false);
     G.kickCount++;
@@ -1554,11 +1587,13 @@ async function aiLastSpeakerDecision(pid) {
     await delay(800);
     await startDecisiveRound(mult);
   } else if (strength > 0.3) {
+    playSound('static/jiesuan.mp3');
     doCall(pid, false);
     addLog(`${player.name} 选择结算`, 'important');
     showNotification(`${player.name} 选择结算`);
     await finishRound();
   } else {
+    playSound('static/qipai.mp3');
     doFold(pid);
     await handleLastSpeakerCascade();
   }
@@ -1620,6 +1655,7 @@ async function aiDecision(pid) {
     if (isLast) {
       if (strength > 0.7 && canKick) {
         // 强牌踢注
+        playSound('static/tizhu.mp3');
         const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
         doCall(pid, false);
         G.kickCount++;
@@ -1630,12 +1666,14 @@ async function aiDecision(pid) {
         return;
       } else if (strength > 0.35) {
         // 结算
+        playSound('static/jiesuan.mp3');
         doCall(pid, false);
         addLog(`${player.name} 选择结算`, 'important');
         showNotification(`${player.name} 选择结算`);
         await finishRound();
         return;
       } else {
+        playSound('static/qipai.mp3');
         doFold(pid);
         await handleLastSpeakerCascade();
         return;
@@ -1643,8 +1681,10 @@ async function aiDecision(pid) {
     } else {
       // 非最后：跟或弃
       if (strength > 0.25) {
+        playSound('static/gen.mp3');
         doCall(pid);
       } else {
+        playSound('static/qipai.mp3');
         doFold(pid);
       }
       G.turnIndex++;
@@ -1659,21 +1699,27 @@ async function aiDecision(pid) {
     if (G.currentCardRound === 4) {
       // 第4张不能弃
       const mult = decideBetMultiplier(strength);
+      const betSounds = {1:'yibei', 2:'liangbei', 3:'sanbei'};
+      playSound('static/' + (betSounds[mult] || 'yibei') + '.mp3');
       doBet(pid, mult);
     } else {
       if (strength < 0.15) {
+        playSound('static/qipai.mp3');
         doFold(pid);
         handleFirstSpeakerFold(pid);
         await processTurn();
         return;
       } else {
         const mult = decideBetMultiplier(strength);
+        const betSounds2 = {1:'yibei', 2:'liangbei', 3:'sanbei'};
+        playSound('static/' + (betSounds2[mult] || 'yibei') + '.mp3');
         doBet(pid, mult);
       }
     }
   } else if (isLast && G.currentCardRound === 5) {
     // 第5轮最后发言人
     if (strength > 0.7 && canKick) {
+      playSound('static/tizhu.mp3');
       const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
       doCall(pid, false);
       G.kickCount++;
@@ -1683,12 +1729,14 @@ async function aiDecision(pid) {
       await startDecisiveRound(mult);
       return;
     } else if (strength > 0.3) {
+      playSound('static/jiesuan.mp3');
       doCall(pid, false);
       addLog(`${player.name} 选择结算`, 'important');
       showNotification(`${player.name} 选择结算`);
       await finishRound();
       return;
     } else {
+      playSound('static/qipai.mp3');
       doFold(pid);
       await handleLastSpeakerCascade();
       return;
@@ -1696,8 +1744,10 @@ async function aiDecision(pid) {
   } else {
     // 跟或弃
     if (strength > 0.2) {
+      playSound('static/gen.mp3');
       doCall(pid);
     } else {
+      playSound('static/qipai.mp3');
       doFold(pid);
     }
   }
