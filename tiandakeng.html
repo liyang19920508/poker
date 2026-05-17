@@ -1780,8 +1780,8 @@ function calcHandStrength(player) {
 }
 
 function decideBetMultiplier(strength) {
-  if (strength > 0.7) return 3;
-  if (strength > 0.5) return 2;
+  if (strength > 0.7) return Math.max(3, G.minBetMultiplier);
+  if (strength > 0.5) return Math.max(2, G.minBetMultiplier);
   return Math.max(G.minBetMultiplier, 1);
 }
 
