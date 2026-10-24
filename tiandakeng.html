@@ -128,6 +128,13 @@ body {
   color: #888;
   padding: 8px;
 }
+/* 宽屏时把剩余牌面板放大，和牌桌/牌面比例更协调 */
+@media (min-width: 1201px) {
+  .remaining-cards { padding: 12px; border-radius: 14px; }
+  .remaining-cards .title { font-size: 12px; letter-spacing: 1.5px; margin-bottom: 9px; }
+  .remaining-cards .cards-display { gap: 4px; max-width: 260px; }
+  .remaining-cards .mini-card { width: 28px; height: 41px; border-radius: 4px; }
+}
 /* 窄屏时隐藏，避免与自己的牌重叠（张数仍显示在奖池下方） */
 @media (max-width: 900px) {
   .remaining-cards { display: none; }
