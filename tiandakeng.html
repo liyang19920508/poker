@@ -87,10 +87,11 @@ body {
   box-shadow: 0 0 8px rgba(76,175,80,0.9);
 }
 
-/* ===== 剩余扑克区域（牌桌左下角，避开四家座位） ===== */
+/* ===== 剩余扑克区域 ===== */
 .remaining-cards {
   position: absolute;
   left: 18px;
+  right: auto;
   bottom: 18px;
   background: rgba(0,0,0,0.38);
   border: 1px solid rgba(255,215,0,0.22);
@@ -135,8 +136,12 @@ body {
   .remaining-cards .cards-display { gap: 4px; max-width: 260px; }
   .remaining-cards .mini-card { width: 28px; height: 41px; border-radius: 4px; }
 }
-/* 窄屏时隐藏，避免与自己的牌重叠（张数仍显示在奖池下方） */
-@media (max-width: 900px) {
+/* 中窄窗口（名牌已移到牌的左侧）时把剩余牌面板放到右下角，避免相互遮挡 */
+@media (min-width: 1101px) and (max-width: 1540px) {
+  .remaining-cards { left: auto; right: 18px; }
+}
+/* 更窄时隐藏，避免与自己的牌/操作条重叠（张数仍显示在奖池下方） */
+@media (max-width: 1100px) {
   .remaining-cards { display: none; }
 }
 
@@ -379,10 +384,28 @@ body {
 .player-bottom .card .card-suit { font-size: 25px; }
 .player-bottom .card.face-down::after { font-size: 48px; }
 .player-bottom .player-info { gap: 10px; margin-bottom: 8px; padding: 5px 14px 5px 6px; }
+/* 自己的名牌移到牌的左侧，不再压住中央圆桌 */
+.player-bottom .player-info {
+  position: absolute;
+  right: calc(100% + 2px);
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  z-index: 45;
+}
 .player-bottom .player-avatar { width: clamp(46px, 3.4vw, 54px); height: clamp(46px, 3.4vw, 54px); font-size: clamp(19px, 1.5vw, 24px); }
 .player-bottom .player-name { font-size: clamp(16px, 1.15vw, 19px); }
 .player-bottom .player-chips { font-size: clamp(13px, 1vw, 15px); }
 .player-bottom .player-hand-type { font-size: clamp(15px, 1.1vw, 17px); }
+/* 更窄的窗口没有足够横向空间，名牌回到牌的上方 */
+@media (max-width: 880px) {
+  .player-bottom .player-info {
+    position: static;
+    transform: none;
+    margin: 0 0 8px;
+    z-index: auto;
+  }
+}
 
 /* ===== 奖池/牌桌中央 ===== */
 .table-center {
@@ -474,7 +497,7 @@ body {
   color: #bbb;
   margin-top: 8px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .deck-info { display: block; }
 }
 
