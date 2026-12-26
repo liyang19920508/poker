@@ -108,7 +108,7 @@
 
 | 文件 | 说明 |
 |------|------|
-| `tiandakeng.html` | 游戏主体，包含全部 HTML/CSS/JS |
+| `index.html` | 游戏主体，包含全部 HTML/CSS/JS |
 | `bgm.mp3` | 背景音乐 |
 | `static/` | 音效文件（下注、弃牌、踢注、结算等） |
 
