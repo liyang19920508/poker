@@ -1021,6 +1021,29 @@ img, svg { display: block; }
 .actions-head strong { display: block; color: #ffe18a; font-size: 13px; font-weight: 900; letter-spacing: .04em; line-height: 1.15; white-space: nowrap; }
 .actions-head small { display: block; margin-top: 3px; color: #9bb6d0; font-size: 10px; line-height: 1.2; white-space: nowrap; }
 .action-content { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; }
+.actions-panel.has-follow { flex-wrap: wrap; row-gap: 8px; }
+.follow-banner {
+  flex: 0 0 100%;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 5px 10px 4px;
+  color: #ffe4a0;
+  font-size: 12px; font-weight: 700; line-height: 1.35; letter-spacing: .02em;
+  text-align: center;
+  border: 1px solid rgba(255, 208, 102, .36);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 196, 66, .18), rgba(255, 150, 30, .08));
+}
+.follow-banner b { color: #ffd76a; font-weight: 900; }
+.follow-banner strong { color: #fff3c7; font-weight: 900; }
+.follow-tag {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px 8px;
+  color: #402400; font-size: 12px; font-weight: 900; letter-spacing: .08em; line-height: 1.25;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffe888, #f7a929);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 5px rgba(0, 0, 0, .3);
+}
 
 .btn {
   position: relative;
@@ -1542,6 +1565,9 @@ img, svg { display: block; }
   .actions-head strong { font-size: 12px; }
   .actions-head small { margin-top: 2px; font-size: 9px; }
   .action-content { gap: 6px; flex-wrap: nowrap; justify-content: center; }
+  .actions-panel.has-follow { row-gap: 6px; }
+  .follow-banner { gap: 6px; padding: 4px 7px; font-size: 10.5px; }
+  .follow-tag { padding: 1px 6px; font-size: 10px; }
   .btn { min-height: 42px; padding: 0 13px; gap: 5px; font-size: 14px; border-radius: 12px; }
   .btn-with-sub { padding-top: 4px; padding-bottom: 3px; }
   .btn-with-sub small { font-size: 9px; }
@@ -1908,7 +1934,7 @@ img, svg { display: block; }
       </article>
       <article class="rule-card">
         <span class="rule-icon" aria-hidden="true">♠</span>
-        <div><h3>三巡发牌</h3><p>先发 <b>2 张暗牌 + 1 张明牌</b>；第 3、4、5 张牌各进行一轮下注，明牌最大者先发言。</p></div>
+        <div><h3>三巡发牌</h3><p>先发 <b>2 张暗牌 + 1 张明牌</b>；第 3、4、5 张牌各进行一轮下注，明牌最大者先发言；点数相同则先发到该张牌的玩家先发言。</p></div>
       </article>
       <article class="rule-card">
         <span class="rule-icon" aria-hidden="true">♛</span>
@@ -1924,7 +1950,7 @@ img, svg { display: block; }
       </article>
       <article class="rule-card">
         <span class="rule-icon" aria-hidden="true">♣</span>
-        <div><h3>跟分与托管</h3><p>牌堆用尽后自动跟分上家末牌并计入总点；60 秒未操作将自动跟注、结算或按最低倍数下注。</p></div>
+        <div><h3>跟分与托管</h3><p>牌堆用尽后，跟注或下注将自动跟分上家末牌。<b>跟分牌只计点数，不算豹子或炸弹</b>；60 秒未操作将自动跟注、结算或按最低倍数下注。</p></div>
       </article>
     </div>
     <div class="rules-footer">
@@ -2160,6 +2186,7 @@ function createGameState(ante, startChips) {
     roundBetMultiplier: 0,  // 当前轮下注倍数(首发人选的)
     settled: false,
     noCardsLeft: false,     // 是否没牌了
+    dealSeq: 0,             // 发牌顺序计数（同点数时先发牌者先发言）
     kickCount: 0,          // 踢注次数
     decisiveDirection: 0,  // 决胜轮方向: 1=顺时针, -1=逆时针
     history: [],           // 结构化对局记录（按局 / 按轮次 / 逐动作）
@@ -2219,19 +2246,22 @@ function getLatestFaceUpValue(player, round) {
   return 0;
 }
 
-// 确定本轮第一个发言人：当前轮次新发的明牌点数最大的（顺时针第一个）
+// 确定本轮第一个发言人：当前轮次新发的明牌点数最大的；点数相同时先发到该张牌的玩家先发言
 function findFirstSpeaker(round) {
   const active = activePlayerIds();
-  let maxVal = -1;
   let speaker = active[0];
-  // 按顺时针顺序找最大
+  let maxVal = -1;
+  let speakerSeq = Infinity;
   for (let id = 0; id < G.players.length; id++) {
-    if (!G.players[id].folded) {
-      const val = getLatestFaceUpValue(G.players[id], round);
-      if (val > maxVal) {
-        maxVal = val;
-        speaker = id;
-      }
+    if (G.players[id].folded) continue;
+    const card = G.players[id].cards[round - 1];
+    const val = getLatestFaceUpValue(G.players[id], round);
+    const seq = card && Number.isFinite(card.dealSeq) ? card.dealSeq : Infinity;
+    // 跟分牌虽然是明牌，但它是后发出的；同点数时由原牌（先发牌）的玩家先发言
+    if (val > maxVal || (val === maxVal && seq < speakerSeq)) {
+      maxVal = val;
+      speakerSeq = seq;
+      speaker = id;
     }
   }
   return speaker;
@@ -2379,24 +2409,46 @@ function renderRemainingCards() {
   const countEl = document.getElementById('remainingCount');
   const panel = document.getElementById('remainingCards');
   if (countEl) countEl.textContent = count;
-  if (display) display.textContent = count > 0 ? `牌堆剩余 ${count} 张` : '牌堆已发完';
-  if (panel) panel.classList.toggle('is-empty', count === 0);
+  const followMode = count === 0 && G && !G.isDecisiveRound && !G.settled;
+  if (display) display.textContent = count > 0
+    ? `牌堆剩余 ${count} 张`
+    : (followMode ? '牌堆已空，接下来将跟分上家末牌，只计点数，不算豹子或炸弹' : '牌堆已空');
+  if (panel) {
+    panel.classList.toggle('is-empty', count === 0);
+    const title = panel.querySelector('.title');
+    if (title) title.textContent = count > 0 ? '牌堆余量' : (followMode ? '牌堆已空 · 跟分' : '牌堆已空');
+  }
+}
+
+// 牌池已空且该玩家还会拿到下一张牌：本次行动后将自动跟分上家末牌（决胜轮不再发牌）
+function willFollowCardOnAction(pid) {
+  if (!G || !G.players || G.settled || G.isDecisiveRound || G.deck.length > 0) return false;
+  const player = G.players[pid];
+  return !!player && !player.folded && player.cards.length < 5;
 }
 
 function renderActions(buttons) {
   const panel = document.getElementById('actionsPanel');
   if (!buttons || buttons.length === 0) {
     panel.classList.add('hidden');
+    panel.classList.remove('has-follow');
     panel.innerHTML = '';
     return;
   }
 
+  const pid = G && G.turnOrder.length ? G.turnOrder[G.turnIndex] : undefined;
+  const followPending = willFollowCardOnAction(pid);
   const hint = G && G.isDecisiveRound
     ? `决胜轮 ${G.decisiveRoundNum} · 踢注 ${G.kickCount}/${MAX_KICK_COUNT}`
     : `第 ${G.currentCardRound} 张牌 · 底注 ${G.ante}`;
+  const followNotice = followPending
+    ? `<div class="follow-banner" role="note"><span class="follow-tag">跟分</span><span><b>牌池已空</b>：跟分上家末牌，只计点数，<strong>不算豹子 / 炸弹</strong></span></div>`
+    : '';
 
   panel.classList.remove('hidden');
+  panel.classList.toggle('has-follow', followPending);
   panel.innerHTML = `
+    ${followNotice}
     <div class="actions-head">
       <span class="turn-orb" aria-hidden="true">你</span>
       <div><strong>轮到你行动</strong><small>${hint}</small></div>
@@ -3002,6 +3054,7 @@ async function startRound() {
   G.isDecisiveRound = false;
   G.decisiveRoundNum = 0;
   G.noCardsLeft = false;
+  G.dealSeq = 0;
   G.turnOrder = [];
   G.turnIndex = -1;
   G.kickCount = 0;
@@ -3039,6 +3092,7 @@ async function startRound() {
       const card = drawCard(G.deck);
       card.faceUp = false;
       card.isFollowMark = false;
+      card.dealSeq = ++G.dealSeq;
       p.cards.push(card);
     }
     renderTable();
@@ -3050,6 +3104,7 @@ async function startRound() {
     const card = drawCard(G.deck);
     card.faceUp = true;
     card.isFollowMark = false;
+    card.dealSeq = ++G.dealSeq;
     p.cards.push(card);
   }
   renderTable();
@@ -3146,6 +3201,8 @@ function showHumanOptions(pid) {
   const cardRound = G.currentCardRound;
   const isDecisive = G.isDecisiveRound;
   const canKick = G.kickCount < MAX_KICK_COUNT;
+  const followPending = willFollowCardOnAction(pid);
+  const callLabel = followPending ? '跟分' : '跟注';
 
   let btns = [];
 
@@ -3153,34 +3210,32 @@ function showHumanOptions(pid) {
     // 决胜轮次
     if (isLast) {
       // 最后一个人：可结算、弃牌、踢
-      const callAmount = G.roundBetMultiplier * G.ante;
-      btns.push(`<button type="button" class="btn btn-settle btn-with-sub" onclick="humanSettle()"><span>结算</span><small>跟注 ${callAmount}</small></button>`);
+      btns.push(buildSettleButton(followPending));
       btns.push(`<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`);
       if (canKick) btns.push(buildKickUI());
     } else {
       // 非最后：跟注或弃牌
       const callAmount = G.roundBetMultiplier * G.ante;
-      btns.push(`<button type="button" class="btn btn-call btn-with-sub" onclick="humanCall()"><span>跟注</span><small>${callAmount} 筹码</small></button>`);
+      btns.push(`<button type="button" class="btn btn-call btn-with-sub" onclick="humanCall()"><span>${callLabel}</span><small>${callAmount} 筹码</small></button>`);
       btns.push(`<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`);
     }
   } else if (isFirst) {
     // 常规轮次首发人
     if (cardRound === 4) {
       // 第4张牌轮次首发人不能弃牌
-      btns.push(buildBetUI(false));
+      btns.push(buildBetUI(false, followPending));
     } else {
-      btns.push(buildBetUI(true));
+      btns.push(buildBetUI(true, followPending));
     }
   } else if (isLast && cardRound === 5) {
     // 第5张牌最后一个发言人：可结算、弃牌、踢
-    const callAmount = G.roundBetMultiplier * G.ante;
-    btns.push(`<button type="button" class="btn btn-settle btn-with-sub" onclick="humanSettle()"><span>结算</span><small>跟注 ${callAmount}</small></button>`);
+    btns.push(buildSettleButton(followPending));
     btns.push(`<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`);
     if (canKick) btns.push(buildKickUI());
   } else {
     // 非首发：跟注或弃牌
     const callAmount = G.roundBetMultiplier * G.ante;
-    btns.push(`<button type="button" class="btn btn-call btn-with-sub" onclick="humanCall()"><span>跟注</span><small>${callAmount} 筹码</small></button>`);
+    btns.push(`<button type="button" class="btn btn-call btn-with-sub" onclick="humanCall()"><span>${callLabel}</span><small>${callAmount} 筹码</small></button>`);
     btns.push(`<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`);
   }
 
@@ -3188,7 +3243,13 @@ function showHumanOptions(pid) {
   startCountdown();
 }
 
-function buildBetUI(canFold) {
+function buildSettleButton(followPending) {
+  const callAmount = G.roundBetMultiplier * G.ante;
+  const sub = followPending ? `跟注 ${callAmount} · 跟分` : `跟注 ${callAmount}`;
+  return `<button type="button" class="btn btn-settle btn-with-sub" onclick="humanSettle()"><span>结算</span><small>${sub}</small></button>`;
+}
+
+function buildBetUI(canFold, followPending = false) {
   selectedBetMult = G.minBetMultiplier;
   let html = `<div class="bet-selector" role="group" aria-label="下注倍率"><span class="selector-label">下注倍率</span>`;
   for (let m = G.minBetMultiplier; m <= 3; m++) {
@@ -3196,7 +3257,9 @@ function buildBetUI(canFold) {
     html += `<button type="button" class="bet-opt ${sel}" onclick="selectBet(this, ${m})" data-mult="${m}" aria-pressed="${sel ? 'true' : 'false'}" aria-label="${m}倍，${m * G.ante}筹码"><b>${m}倍</b><small>${m * G.ante}</small></button>`;
   }
   html += `</div>`;
-  html += `<button type="button" class="btn btn-bet" onclick="humanBet()">下注</button>`;
+  html += followPending
+    ? `<button type="button" class="btn btn-bet btn-with-sub" onclick="humanBet()"><span>下注</span><small>随后自动跟分</small></button>`
+    : `<button type="button" class="btn btn-bet" onclick="humanBet()">下注</button>`;
   if (canFold) {
     html += `<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`;
   }
@@ -3491,19 +3554,21 @@ function dealOneCard(pid) {
     const card = drawCard(G.deck);
     card.faceUp = false;
     card.isFollowMark = false;
+    card.dealSeq = ++G.dealSeq;
     G.players[pid].cards.push(card);
   } else {
     // 没牌了，跟分——跟上一位未弃牌玩家的最后一张牌
     G.noCardsLeft = true;
-    showNotification("没牌了，玩家选择跟分");
     let prevId = (pid - 1 + G.players.length) % G.players.length;
     while (prevId !== pid && G.players[prevId].folded) {
       prevId = (prevId - 1 + G.players.length) % G.players.length;
     }
     const srcCard = G.players[prevId].cards[G.players[prevId].cards.length - 1];
     const followCard = { rank: srcCard.rank, suit: srcCard.suit, faceUp: true, isFollowMark: true };
+    followCard.dealSeq = ++G.dealSeq;
     G.players[pid].cards.push(followCard);
     addLogEvent({ kind: 'follow', pid, rank: srcCard.rank, suit: srcCard.suit });
+    showNotification(`${G.players[pid].name} 跟分 ${srcCard.rank}${srcCard.suit}（只计点数，不计豹子/炸弹）`, 2200);
   }
 }
 
@@ -3582,9 +3647,9 @@ async function handleLastSpeakerCascade() {
 
 // 专门给级联后的最后发言人显示选项
 function showLastSpeakerOptions(pid) {
+  const followPending = willFollowCardOnAction(pid);
   let btns = [];
-  const callAmount = G.roundBetMultiplier * G.ante;
-  btns.push(`<button type="button" class="btn btn-settle btn-with-sub" onclick="humanSettle()"><span>结算</span><small>跟注 ${callAmount}</small></button>`);
+  btns.push(buildSettleButton(followPending));
   btns.push(`<button type="button" class="btn btn-fold" onclick="humanFold()">弃牌</button>`);
   if (G.kickCount < MAX_KICK_COUNT) btns.push(buildKickUI());
   renderActions(btns);
