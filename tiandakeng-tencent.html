@@ -1114,10 +1114,10 @@ img, svg { display: block; }
 .countdown-overlay.thinking { display: none !important; }
 
 /* =========================================================
-   对局记录
+   对局记录（按局 / 按轮次复盘）
    ========================================================= */
 .drawer-scrim {
-  position: fixed; inset: 0; z-index: 280;
+  position: fixed; inset: 0; z-index: 340;
   padding: 0; border: 0;
   background: rgba(1, 8, 19, .56);
   -webkit-backdrop-filter: blur(2px);
@@ -1128,8 +1128,8 @@ img, svg { display: block; }
 }
 .drawer-scrim.show { opacity: 1; visibility: visible; }
 .game-log-container {
-  position: fixed; top: 62px; right: 0; bottom: 0; z-index: 295;
-  width: min(360px, 89vw);
+  position: fixed; top: 62px; right: 0; bottom: 0; z-index: 360;
+  width: min(420px, 94vw);
   display: flex; flex-direction: column;
   transform: translateX(105%);
   visibility: hidden;
@@ -1148,19 +1148,150 @@ img, svg { display: block; }
 }
 .log-heading { display: flex; align-items: center; gap: 8px; }
 .log-heading strong { color: #ffe3a1; font-size: 15px; letter-spacing: .06em; }
-.log-live { display: inline-flex; align-items: center; gap: 4px; color: #8ec7ae; font-size: 9px; }
+.log-live { display: inline-flex; align-items: center; gap: 4px; color: #8ec7ae; font-size: 9px; letter-spacing: .08em; }
 .log-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #62e397; box-shadow: 0 0 6px #62e397; }
 .drawer-close { width: 30px; height: 30px; padding: 0; color: #d4e5f8; font-size: 19px; line-height: 1; border: 1px solid rgba(255, 255, 255, .13); border-radius: 9px; background: rgba(255, 255, 255, .055); cursor: pointer; transition: border-color .16s ease, color .16s ease; }
 .drawer-close:hover { color: #ffe6a2; border-color: rgba(255, 214, 115, .6); }
-.game-log { flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 24px; font-size: 12px; line-height: 1.6; scrollbar-width: thin; scrollbar-color: rgba(255, 209, 102, .3) transparent; }
-.log-entry { position: relative; padding: 8px 10px 8px 22px; color: #bfd1e4; border-bottom: 1px solid rgba(255, 255, 255, .045); border-radius: 9px; overflow-wrap: anywhere; }
-.log-entry::before { content: ""; position: absolute; left: 9px; top: 15px; width: 5px; height: 5px; border-radius: 50%; background: #52789d; }
-.log-entry.important { color: #ffe18a; font-weight: 700; background: rgba(255, 207, 78, .055); }
-.log-entry.important::before { background: #ffd966; box-shadow: 0 0 6px rgba(255, 213, 96, .6); }
-.log-entry.fold-log { color: #7d97b0; }
-.log-entry.fold-log::before { background: #526b82; }
-.log-entry.system-log { color: #8ac8ed; }
-.log-entry.system-log::before { background: #59b5ee; }
+
+/* 顶部小计 */
+.log-dash { flex: 0 0 auto; display: flex; gap: 8px; padding: 10px 12px 0; }
+.log-dash-item { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; gap: 6px; padding: 8px 10px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 11px; background: rgba(255, 255, 255, .035); }
+.log-dash-item span { color: #84a2bf; font-size: 9.5px; letter-spacing: .04em; white-space: nowrap; }
+.log-dash-item strong { margin-left: auto; color: #f2f8ff; font-family: var(--font-num); font-size: 18px; font-weight: 900; line-height: 1; white-space: nowrap; }
+.log-dash-item small { color: #84a2bf; font-size: 9px; }
+.log-dash-item strong.plus { color: #9ff163; }
+.log-dash-item strong.minus { color: #ff858d; }
+.log-dash-item strong.zero { color: #a9c0da; }
+
+/* 筛选 */
+.log-toolbar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px 12px 8px; }
+.log-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.log-filter { min-height: 26px; padding: 0 10px; color: #9fb9d4; font-size: 10.5px; font-weight: 600; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; background: rgba(255, 255, 255, .04); cursor: pointer; transition: color .15s ease, background .15s ease, border-color .15s ease; }
+.log-filter:hover { color: #ffe5a4; border-color: rgba(255, 211, 110, .45); }
+.log-filter.is-active { color: #2a1d00; font-weight: 800; border-color: #ffe9a8; background: linear-gradient(180deg, #ffe694, #ffc747); box-shadow: 0 2px 8px rgba(255, 190, 60, .22); }
+.log-legend { margin-left: auto; color: #6f8daa; font-size: 9px; white-space: nowrap; }
+
+.game-log { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 12px 26px; font-size: 12px; line-height: 1.55; scrollbar-width: thin; scrollbar-color: rgba(255, 209, 102, .3) transparent; overscroll-behavior: contain; }
+.log-empty { padding: 44px 20px; text-align: center; color: #7f9bb8; font-size: 12px; line-height: 1.8; }
+
+/* 一局：可折叠的卡片 */
+.log-hand { margin: 10px 0 0; border: 1px solid rgba(255, 255, 255, .075); border-radius: 15px; background: rgba(255, 255, 255, .027); transition: border-color .2s ease; }
+.log-hand.is-current { border-color: rgba(255, 209, 102, .28); background: linear-gradient(180deg, rgba(255, 205, 83, .07), rgba(255, 255, 255, .02) 26%); }
+.log-hand.is-open { border-color: rgba(255, 214, 120, .26); }
+.log-hand-head { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; padding: 10px 12px; color: inherit; font: inherit; text-align: left; border: 0; border-radius: 14px; background: transparent; cursor: pointer; }
+.log-hand-head:hover { background: rgba(255, 255, 255, .035); }
+.log-hand.is-open > .log-hand-head { position: -webkit-sticky; position: sticky; top: 0; z-index: 3; border-radius: 14px 14px 0 0; border-bottom: 1px solid rgba(255, 255, 255, .07); background: linear-gradient(180deg, #102d49, #0a2038); box-shadow: 0 6px 14px rgba(0, 0, 0, .18); }
+.log-hand.is-open > .log-hand-head:hover { background: linear-gradient(180deg, #153654, #0c2540); }
+.log-hand-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.log-hand-no { color: #ffe3a1; font-size: 12.5px; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+.log-hand-state { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; font-size: 9.5px; font-weight: 700; border: 1px solid rgba(255, 255, 255, .1); border-radius: 5px; background: rgba(255, 255, 255, .04); color: #9db9d4; white-space: nowrap; }
+.log-hand-state.is-live { color: #8fe2b7; border-color: rgba(98, 227, 151, .25); background: rgba(63, 202, 126, .08); }
+.log-hand-state.is-live::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #62e397; box-shadow: 0 0 6px #62e397; animation: logPulse 1.6s ease-in-out infinite; }
+.log-hand-state.is-done { color: #ffdc93; border-color: rgba(255, 209, 102, .22); background: rgba(255, 209, 102, .08); }
+.log-hand-state.is-tie { color: #b8d6ff; }
+.log-hand-net { margin-left: auto; color: #c2d6ea; font-family: var(--font-num); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.log-hand-net.plus { color: #9ff163; }
+.log-hand-net.minus { color: #ff858d; }
+.log-hand-net.zero { color: #a9c0da; }
+.log-chevron { flex: 0 0 auto; width: 14px; color: #708eac; font-size: 16px; line-height: 1; text-align: center; transition: transform .18s ease, color .18s ease; }
+.log-hand.is-open .log-chevron { color: #ffdf8e; transform: rotate(90deg); }
+.log-hand-sub { display: block; padding-right: 18px; color: #7f9cb9; font-size: 10px; line-height: 1.5; }
+.log-hand-body { padding: 0 12px 11px; border-top: 1px solid rgba(255, 255, 255, .065); }
+
+/* 开局 */
+.log-opening { padding: 8px 2px 0; }
+.log-ante { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px; color: #88a5c2; font-size: 10px; }
+.log-ante b { color: #e7f2ff; font-family: var(--font-num); font-size: 13px; font-weight: 800; }
+.log-ante i { margin: 0 2px; color: #6888a8; font-style: normal; }
+
+/* 轮次 */
+.log-stage { margin-top: 10px; }
+.log-stage-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; padding: 3px 1px 4px; }
+.log-stage-title { display: inline-flex; align-items: center; gap: 6px; color: #a6d8f4; font-size: 11px; font-weight: 800; letter-spacing: .035em; }
+.log-stage-title::before { content: ""; width: 3px; height: 11px; border-radius: 2px; background: linear-gradient(180deg, #74dcff, #1e7dc7); }
+.log-stage-meta { margin-left: auto; color: #7794b2; font-size: 9.5px; white-space: nowrap; }
+.log-stage.is-decisive .log-stage-title { color: #ffe1a0; }
+.log-stage.is-decisive .log-stage-title::before { background: linear-gradient(180deg, #ffeaa1, #e49a1c); }
+.log-stage.is-decisive .log-stage-meta { color: #b79a62; }
+
+/* 新亮出的明牌 */
+.log-reveal { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 7px; padding: 3px 2px 5px; }
+.log-reveal-label { padding: 1px 5px; color: #7e9dbd; font-size: 9px; letter-spacing: .04em; border: 1px solid rgba(255, 255, 255, .11); border-radius: 4px; }
+.log-reveal-item { display: inline-flex; align-items: center; gap: 3px; color: #a8c0d9; font-size: 9.5px; white-space: nowrap; }
+.log-reveal-item.is-me { color: #ffe1a0; font-weight: 700; }
+
+/* 迷你扑克牌 */
+.log-card { display: inline-flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 22px; height: 27px; padding: 0 2px; color: #162536; font-family: var(--font-num); font-weight: 900; line-height: 1; border-radius: 4px; background: linear-gradient(180deg, #fffef8, #eae4d6); box-shadow: 0 1px 0 rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.log-card b { font-size: 11.5px; }
+.log-card i { margin-top: 1px; font-size: 9.5px; font-style: normal; }
+.log-card.is-red { color: #d4343e; }
+.log-card.is-follow { outline: 1px dashed rgba(255, 205, 100, .8); outline-offset: 1px; }
+
+/* 行动行 */
+.log-actions { display: flex; flex-direction: column; gap: 1px; }
+.log-act { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 5px; min-height: 30px; padding: 5px 7px; border-radius: 8px; }
+.log-act.is-me { background: linear-gradient(90deg, rgba(255, 205, 80, .1), rgba(255, 205, 80, .015)); box-shadow: inset 2px 0 0 rgba(255, 208, 92, .85); }
+.log-who { display: flex; align-items: center; gap: 5px; min-width: 0; color: #c8d9eb; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.log-who.is-me { color: #ffe0a0; font-weight: 800; }
+.log-mini-avatar { flex: 0 0 auto; width: 20px; height: 20px; overflow: hidden; border: 1px solid rgba(255, 225, 160, .32); border-radius: 50%; background: #1b4b82; }
+.log-mini-avatar svg { display: block; width: 100%; height: 100%; }
+.log-do { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 5px; min-width: 0; }
+.log-verb { display: inline-flex; align-items: center; padding: 1px 6px; font-size: 10.5px; font-weight: 700; line-height: 1.55; white-space: nowrap; border: 1px solid transparent; border-radius: 5px; }
+.log-verb.k-bet { color: #9bd8ff; background: rgba(64, 167, 255, .13); border-color: rgba(80, 180, 255, .25); }
+.log-verb.k-call { color: #8fe5c8; background: rgba(46, 199, 169, .1); border-color: rgba(60, 210, 180, .22); }
+.log-verb.k-kick { color: #2c1f00; background: linear-gradient(180deg, #ffe897, #ffc03b); border-color: #ffecb2; box-shadow: 0 2px 8px rgba(255, 180, 50, .25); }
+.log-verb.k-settle { color: #ffe6a6; background: rgba(255, 205, 90, .13); border-color: rgba(255, 213, 110, .33); }
+.log-verb.k-fold { color: #8fa2b6; background: rgba(120, 140, 165, .1); border-color: rgba(150, 170, 190, .13); }
+.log-verb.k-follow { color: #9adfff; background: rgba(40, 170, 220, .1); border-color: rgba(80, 200, 240, .25); }
+.log-act-note { color: #7f9db9; font-size: 9px; line-height: 1.4; white-space: nowrap; }
+.log-do .log-card { height: 25px; }
+.log-amt { color: #edf5ff; font-family: var(--font-num); font-size: 14px; font-weight: 800; letter-spacing: .01em; text-align: right; white-space: nowrap; }
+.log-act.is-fold .log-amt { color: #6f8ba5; }
+.log-note { margin: 5px 1px 1px; padding: 4px 8px; color: #8fb5d6; font-size: 9.5px; line-height: 1.55; border-left: 2px solid rgba(96, 181, 238, .4); border-radius: 0 6px 6px 0; background: rgba(90, 160, 220, .06); }
+.log-note.is-warn { color: #ffd393; border-left-color: rgba(255, 180, 80, .6); background: rgba(255, 173, 70, .06); }
+.log-filter-empty { padding: 12px 8px 4px; color: #718fab; font-size: 10px; }
+
+/* 结算明细 */
+.log-result { margin-top: 11px; padding: 8px 9px 5px; border: 1px solid rgba(255, 212, 110, .17); border-radius: 11px; background: linear-gradient(180deg, rgba(255, 203, 76, .06), rgba(255, 255, 255, .018)); }
+.log-result-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 0 2px 5px; }
+.log-result-head strong { color: #ffe2a0; font-size: 11px; font-weight: 800; letter-spacing: .015em; }
+.log-result-head span { margin-left: auto; color: #b99d65; font-family: var(--font-num); font-size: 10px; white-space: nowrap; }
+.log-result-list { display: flex; flex-direction: column; gap: 1px; }
+.log-result-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 4px 4px; border-radius: 7px; }
+.log-result-row.is-winner { background: rgba(255, 205, 83, .09); }
+.log-result-row.is-me { box-shadow: inset 2px 0 0 rgba(255, 208, 92, .6); }
+.log-result-name { color: #c9dced; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.log-result-row.is-winner .log-result-name { color: #ffe1a0; }
+.log-result-row.is-fold .log-result-name { color: #7f99b3; }
+.log-result-main { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; min-width: 0; }
+.log-result-cards { display: flex; align-items: center; gap: 2px; }
+.log-result-cards .log-card { min-width: 20px; height: 24px; }
+.log-result-cards .log-card b { font-size: 10.5px; }
+.log-result-cards .log-card i { font-size: 8.5px; }
+.log-result-type { margin-left: 2px; color: #ffe08e; font-size: 9px; white-space: nowrap; }
+.log-result-fold { color: #718ba6; font-size: 9.5px; }
+.log-result-net { color: #a9bfd6; font-family: var(--font-num); font-size: 12.5px; font-weight: 800; text-align: right; white-space: nowrap; }
+.log-result-net.plus { color: #9ff163; }
+.log-result-net.minus { color: #ff858d; }
+.log-result-row.is-fold .log-result-net { opacity: .72; }
+
+.log-new-pill { position: absolute; left: 50%; bottom: 16px; z-index: 2; padding: 7px 14px; color: #2b1d00; font-size: 11px; font-weight: 800; border: 1px solid rgba(255, 234, 170, .95); border-radius: 999px; background: linear-gradient(180deg, #ffe897, #ffc343); box-shadow: 0 8px 22px rgba(0, 0, 0, .5); cursor: pointer; transform: translateX(-50%); white-space: nowrap; }
+.log-new-pill:hover { filter: brightness(1.05); }
+
+@keyframes logPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .35; }
+}
+@media (max-width: 520px) {
+  .log-legend { display: none; }
+  .log-dash { padding: 8px 9px 0; }
+  .log-toolbar { padding: 8px 9px 6px; }
+  .game-log { padding: 2px 9px 24px; }
+  .log-hand-head { padding: 9px 10px; }
+  .log-hand-body { padding: 0 9px 10px; }
+  .log-act { grid-template-columns: 58px minmax(0, 1fr) auto; padding: 5px 5px; }
+  .log-result { padding: 8px 7px 5px; }
+}
 
 /* =========================================================
    结算弹窗
@@ -1742,7 +1873,17 @@ img, svg { display: block; }
     <div class="log-heading"><strong>对局记录</strong><span class="log-live">实时</span></div>
     <button type="button" class="drawer-close" onclick="toggleLog()" aria-label="关闭对局记录">×</button>
   </div>
-  <div class="game-log" id="gameLog"></div>
+  <div class="log-dash" id="logDash"></div>
+  <div class="log-toolbar">
+    <div class="log-filters" role="group" aria-label="筛选对局记录">
+      <button type="button" class="log-filter is-active" data-filter="all" aria-pressed="true" onclick="setLogFilter('all')">全部</button>
+      <button type="button" class="log-filter" data-filter="mine" aria-pressed="false" onclick="setLogFilter('mine')">只看我</button>
+      <button type="button" class="log-filter" data-filter="key" aria-pressed="false" onclick="setLogFilter('key')">关键时刻</button>
+    </div>
+    <span class="log-legend">按局折叠 · 点标题展开</span>
+  </div>
+  <div class="game-log" id="gameLog" tabindex="0" aria-label="对局过程"></div>
+  <button type="button" class="log-new-pill" id="logNewPill" onclick="jumpLogToLatest()" hidden>有新动态 ↓</button>
 </aside>
 
 <!-- ============ 结算 ============ -->
@@ -2021,6 +2162,7 @@ function createGameState(ante, startChips) {
     noCardsLeft: false,     // 是否没牌了
     kickCount: 0,          // 踢注次数
     decisiveDirection: 0,  // 决胜轮方向: 1=顺时针, -1=逆时针
+    history: [],           // 结构化对局记录（按局 / 按轮次 / 逐动作）
   };
 }
 
@@ -2296,15 +2438,457 @@ function renderResultCards(cards) {
 }
 
 // ========================================
-// 日志
+// 对局记录（结构化：按局 → 按轮次 → 逐动作）
 // ========================================
-function addLog(msg, cls) {
-  const log = document.getElementById('gameLog');
-  const entry = document.createElement('div');
-  entry.className = 'log-entry ' + (cls || '');
-  entry.textContent = msg;
-  log.appendChild(entry);
-  log.scrollTop = log.scrollHeight;
+const LOG_FILTERS = ['all', 'mine', 'key'];
+const logUI = {
+  filter: 'all',
+  openHands: new Set(),   // 已展开的局
+  pinned: new Set(),      // 玩家手动展开的局（新一局开始时不会被折叠）
+  followTail: true,       // 是否跟随最新动作滚动
+  unseen: 0,
+  renderQueued: false,
+};
+
+function isLogOpen() {
+  const drawer = document.getElementById('logDrawer');
+  return !!drawer && drawer.classList.contains('open');
+}
+
+function currentLogHand() {
+  return G && Array.isArray(G.history) && G.history.length ? G.history[G.history.length - 1] : null;
+}
+
+function escapeLogText(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
+function logSigned(value) {
+  if (value > 0) return `+${formatNumber(value)}`;
+  if (value < 0) return `−${formatNumber(Math.abs(value))}`;
+  return '0';
+}
+
+// ----- 数据写入 -----
+function addLogEvent(event) {
+  const hand = currentLogHand();
+  if (!hand) return;
+  const stage = hand.stages[hand.stages.length - 1];
+  if (!stage) return;
+  stage.events.push(event);
+  onLogChanged();
+}
+
+function addLogNote(text, warn = false) {
+  addLogEvent({ kind: 'note', text, warn: !!warn });
+}
+
+function beginHandLog() {
+  if (!G.history) G.history = [];
+  const hand = { num: G.roundNum, ante: G.ante, status: 'playing', stages: [], result: null };
+  hand.stages.push({ key: 'open', kind: 'open', title: '开局', meta: '', revealed: [], events: [] });
+  G.history.push(hand);
+
+  // 默认只展开最新一局；用户手动展开过的旧局会一直保留到手动收起。
+  const readingOldLog = isLogOpen() && !logUI.followTail;
+  if (readingOldLog) {
+    logUI.openHands.add(hand.num);
+  } else {
+    logUI.openHands = new Set([...logUI.pinned, hand.num]);
+  }
+  onLogChanged();
+}
+
+function startLogStage(meta) {
+  const hand = currentLogHand();
+  if (!hand) return null;
+  const stage = Object.assign({ key: '', kind: 'betting', title: '', meta: '', revealed: [], events: [] }, meta);
+  hand.stages.push(stage);
+  onLogChanged();
+  return stage;
+}
+
+function logCardStage(cardRound, speakerId) {
+  const revealed = [];
+  G.players.forEach(p => {
+    const card = p.cards[cardRound - 1];
+    if (card && card.faceUp) {
+      revealed.push({ id: p.id, rank: card.rank, suit: card.suit, isFollowMark: !!card.isFollowMark });
+    }
+  });
+  return startLogStage({
+    key: 'card' + cardRound,
+    kind: 'betting',
+    title: `第 ${cardRound} 张牌 · 下注轮`,
+    meta: speakerId >= 0 ? `先手 ${PLAYER_NAMES[speakerId]} · 明牌最大` : '',
+    revealed: revealed,
+  });
+}
+
+function logDecisiveStage(kickMultiplier, kickerId, dirName) {
+  return startLogStage({
+    key: 'decisive' + G.decisiveRoundNum,
+    kind: 'decisive',
+    title: `决胜轮 ${G.decisiveRoundNum} · ${kickMultiplier} 倍`,
+    meta: `${dirName} · ${PLAYER_NAMES[kickerId]} 发起`,
+    revealed: [],
+  });
+}
+
+function logSettleAction(pid) {
+  addLogEvent({ kind: 'settle', pid, amount: G.roundBetMultiplier * G.ante });
+}
+
+function completeHandLog(winners, pot, share, results, winBy) {
+  const hand = currentLogHand();
+  if (!hand || hand.result) return;
+  const winnerIds = new Set(winners.map(p => p.id));
+  const ordered = [];
+  const addPlayer = player => { if (player && !ordered.includes(player)) ordered.push(player); };
+  if (Array.isArray(results)) results.forEach(result => addPlayer(result.player));
+  winners.forEach(addPlayer);
+  G.players.forEach(addPlayer);
+
+  hand.status = 'done';
+  hand.result = {
+    pot,
+    share,
+    winBy,
+    winners: winners.map(p => p.id),
+    label: winners.length === 1 ? handTypeName(evaluateHand(winners[0])) : '',
+    nets: G.players.map(p => (winnerIds.has(p.id) ? share : 0) - p.totalBet),
+    players: ordered.map(p => ({
+      id: p.id,
+      folded: p.folded,
+      winner: winnerIds.has(p.id),
+      cards: p.cards.map(c => ({ rank: c.rank, suit: c.suit, isFollowMark: !!c.isFollowMark })),
+      hand: p.folded ? '' : handTypeName(evaluateHand(p)),
+      net: (winnerIds.has(p.id) ? share : 0) - p.totalBet,
+    })),
+  };
+  onLogChanged();
+}
+
+// ----- 渲染 -----
+function filterLogEvent(event, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'mine') return event.pid === 0;
+  if (filter === 'key') return event.kind === 'bet' || event.kind === 'kick' || event.kind === 'settle';
+  return true;
+}
+
+function renderLogCard(card) {
+  const classes = 'log-card' + (SUIT_COLORS[card.suit] === 'red' ? ' is-red' : '') + (card.isFollowMark ? ' is-follow' : '');
+  const title = card.isFollowMark ? '跟分牌' : `${card.rank}${card.suit}`;
+  return `<span class="${classes}" title="${title}" aria-label="${card.rank}${card.suit}${card.isFollowMark ? '，跟分牌' : ''}"><b>${card.rank}</b><i>${card.suit}</i></span>`;
+}
+
+function renderLogWho(pid) {
+  return `<span class="log-who${pid === 0 ? ' is-me' : ''}"><span class="log-mini-avatar" aria-hidden="true">${avatarMarkup(pid)}</span><span>${escapeLogText(PLAYER_NAMES[pid])}</span></span>`;
+}
+
+function renderLogAction(event) {
+  let verb = '';
+  let verbClass = '';
+  let amount = '';
+  let extra = '';
+  switch (event.kind) {
+    case 'bet':
+      verb = `下注 ${event.mult} 倍`;
+      verbClass = 'k-bet';
+      amount = formatNumber(event.amount);
+      break;
+    case 'call':
+      verb = '跟注';
+      verbClass = 'k-call';
+      amount = formatNumber(event.amount);
+      if (event.note) extra = `<span class="log-act-note">${escapeLogText(event.note)}</span>`;
+      break;
+    case 'kick':
+      verb = `踢注 ${event.mult} 倍`;
+      verbClass = 'k-kick';
+      amount = formatNumber(event.amount);
+      extra = `<span class="log-act-note">发起决胜轮${event.kickNo ? ` · 第 ${event.kickNo}/${MAX_KICK_COUNT} 次` : ''}</span>`;
+      break;
+    case 'settle':
+      verb = '结算';
+      verbClass = 'k-settle';
+      amount = formatNumber(event.amount);
+      break;
+    case 'fold':
+      verb = '弃牌';
+      verbClass = 'k-fold';
+      break;
+    case 'follow':
+      verb = '跟分';
+      verbClass = 'k-follow';
+      extra = renderLogCard({ rank: event.rank, suit: event.suit, isFollowMark: true });
+      break;
+    default:
+      return '';
+  }
+  return `<div class="log-act${event.pid === 0 ? ' is-me' : ''}${event.kind === 'fold' ? ' is-fold' : ''}">
+      ${renderLogWho(event.pid)}
+      <span class="log-do"><span class="log-verb ${verbClass}">${verb}</span>${extra}</span>
+      <span class="log-amt">${amount}</span>
+    </div>`;
+}
+
+function renderLogStage(stage, filter) {
+  if (stage.kind === 'open') {
+    if (filter !== 'all') return '';
+    let html = '';
+    let anteHTML = '';
+    stage.events.forEach(ev => {
+      if (ev.kind === 'ante') {
+        anteHTML += `<div class="log-opening"><div class="log-ante"><span>底注</span><b>${formatNumber(ev.ante)}</b><span>×</span><b>${ev.count}</b><span>人</span><i>=</i><b>${formatNumber(ev.pot)}</b></div></div>`;
+      } else if (ev.kind === 'note') {
+        html += `<div class="log-note${ev.warn ? ' is-warn' : ''}">${escapeLogText(ev.text)}</div>`;
+      }
+    });
+    return anteHTML + html;
+  }
+
+  const events = stage.events.filter(ev => filterLogEvent(ev, filter));
+  if (!events.length) return '';
+
+  let revealHTML = '';
+  if (stage.revealed && stage.revealed.length) {
+    revealHTML = `<div class="log-reveal"><span class="log-reveal-label">新明牌</span>${stage.revealed.map(card => `
+      <span class="log-reveal-item${card.id === 0 ? ' is-me' : ''}"><span>${escapeLogText(PLAYER_NAMES[card.id])}</span>${renderLogCard(card)}</span>`).join('')}</div>`;
+  }
+
+  let actionHTML = '';
+  events.forEach(ev => {
+    if (ev.kind === 'note') {
+      actionHTML += `<div class="log-note${ev.warn ? ' is-warn' : ''}">${escapeLogText(ev.text)}</div>`;
+    } else {
+      actionHTML += renderLogAction(ev);
+    }
+  });
+
+  return `<section class="log-stage${stage.kind === 'decisive' ? ' is-decisive' : ''}">
+      <div class="log-stage-head">
+        <span class="log-stage-title">${escapeLogText(stage.title)}</span>
+        ${stage.meta ? `<span class="log-stage-meta">${escapeLogText(stage.meta)}</span>` : ''}
+      </div>
+      ${revealHTML}
+      <div class="log-actions">${actionHTML}</div>
+    </section>`;
+}
+
+function renderLogResult(hand) {
+  const res = hand.result;
+  if (!res) return '';
+  const winnerNames = res.winners.map(id => PLAYER_NAMES[id]);
+  let headline = '';
+  if (res.winBy === 'tie') headline = `${winnerNames.join('、')} 平分奖池`;
+  else if (res.winBy === 'fold') headline = `${winnerNames[0]} 收下奖池`;
+  else headline = `${winnerNames[0]} 以「${res.label}」获胜`;
+
+  const rows = res.players.map(p => {
+    const main = p.folded
+      ? '<span class="log-result-fold">已弃牌</span>'
+      : `<span class="log-result-cards">${p.cards.map(renderLogCard).join('')}</span>${p.hand ? `<span class="log-result-type">${escapeLogText(p.hand)}</span>` : ''}`;
+    return `<div class="log-result-row${p.winner ? ' is-winner' : ''}${p.folded ? ' is-fold' : ''}${p.id === 0 ? ' is-me' : ''}">
+        <span class="log-result-name">${escapeLogText(PLAYER_NAMES[p.id])}</span>
+        <span class="log-result-main">${main}</span>
+        <span class="log-result-net ${p.net > 0 ? 'plus' : (p.net < 0 ? 'minus' : '')}">${logSigned(p.net)}</span>
+      </div>`;
+  }).join('');
+
+  return `<div class="log-result">
+      <div class="log-result-head"><strong>${escapeLogText(headline)}</strong><span>奖池 ${formatNumber(res.pot)}</span></div>
+      <div class="log-result-list">${rows}</div>
+    </div>`;
+}
+
+function renderLogHand(hand) {
+  const open = logUI.openHands.has(hand.num);
+  const res = hand.result;
+  let stateHTML = '';
+  let netHTML = '';
+  let sub = '';
+
+  if (res) {
+    if (res.winBy === 'tie') {
+      stateHTML = '<span class="log-hand-state is-tie">平局</span>';
+      sub = `底池 ${formatNumber(res.pot)} · ${res.winners.map(id => PLAYER_NAMES[id]).join('、')}平分`;
+    } else {
+      stateHTML = `<span class="log-hand-state is-done">${escapeLogText(PLAYER_NAMES[res.winners[0]])} 胜</span>`;
+      sub = res.winBy === 'fold'
+        ? `底池 ${formatNumber(res.pot)} · 其余玩家弃牌`
+        : `底池 ${formatNumber(res.pot)} · ${res.label}`;
+    }
+    const myNet = res.nets[0] || 0;
+    netHTML = `<span class="log-hand-net${myNet > 0 ? ' plus' : (myNet < 0 ? ' minus' : ' zero')}">你 ${logSigned(myNet)}</span>`;
+  } else {
+    stateHTML = '<span class="log-hand-state is-live">进行中</span>';
+    netHTML = `<span class="log-hand-net">你已投 ${formatNumber(G.players[0].totalBet)}</span>`;
+    const stage = hand.stages[hand.stages.length - 1];
+    const stageText = !stage || stage.kind === 'open' ? '发牌中' : stage.title;
+    sub = `底池 ${formatNumber(G.pot)} · ${stageText}`;
+  }
+
+  let body = '';
+  if (open) {
+    let stageHTML = '';
+    let visibleActions = 0;
+    hand.stages.forEach(stage => {
+      if (stage.kind !== 'open') {
+        visibleActions += stage.events.filter(ev => ev.kind !== 'note' && filterLogEvent(ev, logUI.filter)).length;
+      }
+      stageHTML += renderLogStage(stage, logUI.filter);
+    });
+    if (logUI.filter !== 'all' && visibleActions === 0) {
+      stageHTML += `<div class="log-filter-empty">本局没有符合「${logUI.filter === 'mine' ? '只看我' : '关键时刻'}」的动作。</div>`;
+    }
+    body = `<div class="log-hand-body" id="log-hand-body-${hand.num}">${stageHTML}${renderLogResult(hand)}</div>`;
+  }
+
+  return `<article class="log-hand${open ? ' is-open' : ''}${!res ? ' is-current' : ''}" data-log-hand="${hand.num}">
+    <button type="button" class="log-hand-head" onclick="toggleLogHand(${hand.num})" aria-expanded="${open}">
+      <span class="log-hand-top">
+        <span class="log-hand-no">第 ${hand.num} 局</span>
+        ${stateHTML}
+        ${netHTML}
+        <span class="log-chevron" aria-hidden="true">›</span>
+      </span>
+      <span class="log-hand-sub">${escapeLogText(sub)}</span>
+    </button>
+    ${body}
+  </article>`;
+}
+
+function renderLogDash() {
+  const dash = document.getElementById('logDash');
+  if (!dash) return;
+  const history = G && Array.isArray(G.history) ? G.history : [];
+  const done = history.filter(hand => hand.result);
+  const net = done.reduce((sum, hand) => sum + ((hand.result.nets && hand.result.nets[0]) || 0), 0);
+  dash.innerHTML = `<div class="log-dash-item"><span>已完成</span><strong>${done.length}</strong><small>局</small></div>
+    <div class="log-dash-item"><span>你的净盈亏</span><strong class="${net > 0 ? 'plus' : (net < 0 ? 'minus' : 'zero')}">${logSigned(net)}</strong></div>`;
+}
+
+function updateLogNewPill() {
+  const pill = document.getElementById('logNewPill');
+  if (!pill) return;
+  const show = isLogOpen() && !logUI.followTail && logUI.unseen > 0;
+  pill.hidden = !show;
+  pill.classList.toggle('show', show);
+}
+
+function renderLogChrome() {
+  renderLogDash();
+  document.querySelectorAll('.log-filter').forEach(btn => {
+    const active = btn.getAttribute('data-filter') === logUI.filter;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  updateLogNewPill();
+}
+
+function renderLog(forceScroll) {
+  const logEl = document.getElementById('gameLog');
+  if (!logEl) return;
+  const prevTop = logEl.scrollTop;
+  const history = G && Array.isArray(G.history) ? G.history : [];
+  let html = '';
+  if (!history.length) {
+    html = `<div class="log-empty">${G ? '正在发牌…<br>这一局的动作会在这里按轮次整理。' : '开始一局后，这里会按局整理每一次下注、跟注与结算。'}</div>`;
+  } else {
+    history.forEach(hand => { html += renderLogHand(hand); });
+  }
+  logEl.innerHTML = html;
+  renderLogChrome();
+
+  if (forceScroll === true || (forceScroll === undefined && logUI.followTail)) {
+    logEl.scrollTop = logEl.scrollHeight;
+  } else {
+    logEl.scrollTop = prevTop;
+  }
+}
+
+function syncLogFollowState() {
+  const logEl = document.getElementById('gameLog');
+  if (!logEl || !isLogOpen()) return;
+  const nearBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 36;
+  logUI.followTail = nearBottom;
+  if (nearBottom) logUI.unseen = 0;
+  updateLogNewPill();
+}
+
+function onLogScroll() {
+  if (!isLogOpen()) return;
+  syncLogFollowState();
+}
+
+function scheduleLogRender() {
+  if (!isLogOpen() || logUI.renderQueued) return;
+  logUI.renderQueued = true;
+  requestAnimationFrame(() => {
+    logUI.renderQueued = false;
+    if (isLogOpen()) renderLog();
+  });
+}
+
+function onLogChanged() {
+  if (!isLogOpen()) return;
+  if (!logUI.followTail) logUI.unseen += 1;
+  updateLogNewPill();
+  scheduleLogRender();
+}
+
+function resetLogUI() {
+  logUI.filter = 'all';
+  logUI.openHands = new Set();
+  logUI.pinned = new Set();
+  logUI.followTail = true;
+  logUI.unseen = 0;
+  logUI.renderQueued = false;
+  updateLogNewPill();
+}
+
+function jumpLogToLatest() {
+  const logEl = document.getElementById('gameLog');
+  if (!logEl) return;
+  logUI.followTail = true;
+  logUI.unseen = 0;
+  logEl.scrollTop = logEl.scrollHeight;
+  updateLogNewPill();
+}
+
+function setLogFilter(filter) {
+  if (LOG_FILTERS.indexOf(filter) === -1) return;
+  logUI.filter = filter;
+  logUI.followTail = true;
+  logUI.unseen = 0;
+  renderLog(true);
+}
+
+function toggleLogHand(num) {
+  const logEl = document.getElementById('gameLog');
+  const header = logEl ? logEl.querySelector(`[data-log-hand="${num}"] .log-hand-head`) : null;
+  const beforeTop = header ? header.getBoundingClientRect().top : null;
+  if (logUI.openHands.has(num)) {
+    logUI.openHands.delete(num);
+    logUI.pinned.delete(num);
+  } else {
+    logUI.openHands.add(num);
+    logUI.pinned.add(num);
+  }
+  renderLog(false);
+  if (logEl && header && beforeTop !== null) {
+    const nextHeader = logEl.querySelector(`[data-log-hand="${num}"] .log-hand-head`);
+    if (nextHeader) {
+      logEl.scrollTop += nextHeader.getBoundingClientRect().top - beforeTop;
+      // 重新渲染会替换按钮，把键盘焦点还给同一局的标题，方便继续展开/收起。
+      nextHeader.focus({ preventScroll: true });
+    }
+  }
+  syncLogFollowState();
 }
 
 function toggleLog(force) {
@@ -2326,8 +2910,14 @@ function toggleLog(force) {
     scrim.tabIndex = open ? 0 : -1;
   }
 
-  const log = document.getElementById('gameLog');
-  if (log && open) log.scrollTop = log.scrollHeight;
+  if (open) {
+    logUI.followTail = true;
+    logUI.unseen = 0;
+    renderLog(true);
+  } else {
+    logUI.unseen = 0;
+    updateLogNewPill();
+  }
 }
 
 // ========================================
@@ -2385,12 +2975,12 @@ function startGame() {
   const ante = parseInt(document.getElementById('anteSelect').value);
   const chips = parseInt(document.getElementById('chipsSelect').value);
   G = createGameState(ante, chips);
+  resetLogUI();
   closeRules(false);
   toggleLog(false);
   document.getElementById('resultModal').classList.add('hidden');
   document.getElementById('setupScreen').classList.add('hidden');
-  document.getElementById('gameLog').innerHTML = '';
-  addLog('游戏开始！', 'system-log');
+  renderLog(true);
 
   // 启动背景音乐（如果已开启音效）
   if (soundEnabled) {
@@ -2423,15 +3013,15 @@ async function startRound() {
     p.totalBet = 0;
   });
 
+  beginHandLog();
+
   // 检查是否有人没筹码
   G.players.forEach(p => {
     if (p.chips < G.ante) {
       p.chips = G.ante * 10; // 补充筹码
-      addLog(`${p.name} 筹码不足，已补充至 ${p.chips}`, 'system-log');
+      addLogNote(`${p.name} 筹码不足，已补充至 ${p.chips}`, true);
     }
   });
-
-  addLog(`——— 第 ${G.roundNum} 回合 ———`, 'important');
 
   // 1. 下底注
   G.players.forEach(p => {
@@ -2439,7 +3029,7 @@ async function startRound() {
     p.totalBet += G.ante;
     G.pot += G.ante;
   });
-  addLog(`所有人下底注 ${G.ante}，奖池 ${G.pot}`, 'system-log');
+  addLogEvent({ kind: 'ante', count: G.players.length, ante: G.ante, pot: G.pot });
   renderTable();
   await delay(600);
 
@@ -2454,7 +3044,6 @@ async function startRound() {
     renderTable();
     await delay(400);
   }
-  addLog('发出2张暗牌', 'system-log');
 
   // 3. 发第3张明牌
   for (let p of G.players) {
@@ -2464,7 +3053,6 @@ async function startRound() {
     p.cards.push(card);
   }
   renderTable();
-  addLog('发出第3张明牌', 'system-log');
   await delay(400);
 
   // 4. 开始第3张牌轮次的下注
@@ -2485,7 +3073,7 @@ async function startBettingRound(cardRound) {
   G.turnIndex = 0;
   G.roundBetMultiplier = 0;
 
-  addLog(`第${cardRound}张牌轮次，${G.players[speaker].name} 先发言（明牌最大）`, 'system-log');
+  logCardStage(cardRound, speaker);
   renderTable();
   await processTurn();
 }
@@ -2505,13 +3093,14 @@ async function startDecisiveRound(kickMultiplier) {
 
   const kickerId = G.turnOrder[G.turnIndex];
   // 踢注者自动跟注新轮次的注额，跳过其发言
-  doCall(kickerId, false);
+  doCall(kickerId, false, false);
   let nextStart = (kickerId + G.players.length + G.decisiveDirection) % G.players.length;
   G.turnOrder = buildTurnOrderDir(nextStart, G.decisiveDirection, kickerId);
   G.turnIndex = 0;
 
   const dirName = G.decisiveDirection === 1 ? '顺时针' : '逆时针';
-  addLog(`—— 决胜轮次 ${G.decisiveRoundNum}（${dirName}，${kickMultiplier}倍）——`, 'important');
+  logDecisiveStage(kickMultiplier, kickerId, dirName);
+  addLogEvent({ kind: 'call', pid: kickerId, amount: G.roundBetMultiplier * G.ante, note: '踢注自动跟' });
   renderTable();
   await processTurn();
 }
@@ -2822,8 +3411,8 @@ async function humanSettle() {
   hideActions();
   const pid = G.turnOrder[G.turnIndex];
   // 结算 = 跟注
-  doCall(pid, false);
-  addLog(`${G.players[pid].name} 选择结算`, 'important');
+  doCall(pid, false, false);
+  logSettleAction(pid);
   showNotification(`${G.players[pid].name} 选择结算`);
   // 直接进入结算
   await finishRound();
@@ -2837,7 +3426,7 @@ async function humanKick() {
   const mult = selectedKickMult || G.roundBetMultiplier || G.minBetMultiplier;
 
   if (G.kickCount >= MAX_KICK_COUNT) {
-    addLog('踢注次数已达上限！', 'system-log');
+    addLogNote('踢注次数已达上限！', true);
     return;
   }
 
@@ -2849,7 +3438,7 @@ async function humanKick() {
     G.players[pid].totalBet += callAmount;
     G.pot += callAmount;
   }
-  addLog(`${G.players[pid].name} 踢注 ${mult} 倍 (跟${callAmount}，决胜轮${mult}倍)！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
+  addLogEvent({ kind: 'kick', pid, mult, amount: callAmount, kickNo: G.kickCount });
   showNotification(`${G.players[pid].name} 踢注 ${mult}倍！`);
   await delay(1000);
   await startDecisiveRound(mult);
@@ -2860,18 +3449,18 @@ async function humanKick() {
 // ========================================
 function doFold(pid) {
   G.players[pid].folded = true;
-  addLog(`${G.players[pid].name} 弃牌`, 'fold-log');
+  addLogEvent({ kind: 'fold', pid });
   showNotification(`${G.players[pid].name} 弃牌`);
   renderTable();
 }
 
-function doCall(pid, showNotify = true) {
+function doCall(pid, showNotify = true, logAction = true) {
   const amount = G.roundBetMultiplier * G.ante;
   if (amount > 0) {
     G.players[pid].chips -= amount;
     G.players[pid].totalBet += amount;
     G.pot += amount;
-    addLog(`${G.players[pid].name} 跟注 ${amount}`);
+    if (logAction) addLogEvent({ kind: 'call', pid, amount });
     if (showNotify) showNotification(`${G.players[pid].name} 跟注 ${amount}`);
   }
   // 如果是常规轮次且还有牌，发一张明牌
@@ -2888,7 +3477,7 @@ function doBet(pid, mult) {
   G.players[pid].chips -= amount;
   G.players[pid].totalBet += amount;
   G.pot += amount;
-  addLog(`${G.players[pid].name} 下注 ${mult}倍 (${amount})`);
+  addLogEvent({ kind: 'bet', pid, mult, amount });
   showNotification(`${G.players[pid].name} 下注 ${mult}倍 (${amount})`);
   // 首发人下注后也拿一张牌
   if (!G.isDecisiveRound && G.players[pid].cards.length < 5) {
@@ -2914,7 +3503,7 @@ function dealOneCard(pid) {
     const srcCard = G.players[prevId].cards[G.players[prevId].cards.length - 1];
     const followCard = { rank: srcCard.rank, suit: srcCard.suit, faceUp: true, isFollowMark: true };
     G.players[pid].cards.push(followCard);
-    addLog(`牌池已空，${G.players[pid].name} 跟分 ${srcCard.rank}${srcCard.suit}`, 'system-log');
+    addLogEvent({ kind: 'follow', pid, rank: srcCard.rank, suit: srcCard.suit });
   }
 }
 
@@ -2952,7 +3541,7 @@ function handleFirstSpeakerFold(foldedPid) {
   G.turnOrder = buildTurnOrderDir(bestId, 1);
   G.firstSpeaker = bestId;
   G.turnIndex = 0;
-  addLog(`${G.players[bestId].name} 成为新的首发人（明牌最大）`, 'system-log');
+  addLogNote(`${G.players[bestId].name} 成为新的首发人（明牌最大）`);
   renderTable();
 }
 
@@ -2976,7 +3565,7 @@ async function handleLastSpeakerCascade() {
 
   // 让这个人成为新的"最后发言人"，重新给他选择
   G.turnIndex = prevIdx;
-  addLog(`最后发言人弃牌，${G.players[G.turnOrder[prevIdx]].name} 成为新的最后发言人`, 'system-log');
+  addLogNote(`${G.players[G.turnOrder[prevIdx]].name} 成为新的最后发言人`);
 
   const pid = G.turnOrder[G.turnIndex];
   const player = G.players[pid];
@@ -3011,16 +3600,17 @@ async function aiLastSpeakerDecision(pid) {
   if (strength > 0.7 && canKick) {
     playSound('static/tizhu.mp3');
     const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-    doCall(pid, false);
+    const callAmount = G.roundBetMultiplier * G.ante;
+    doCall(pid, false, false);
     G.kickCount++;
-    addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
+    addLogEvent({ kind: 'kick', pid, mult, amount: callAmount, kickNo: G.kickCount });
     showNotification(`${player.name} 踢注 ${mult}倍！`);
     await delay(800);
     await startDecisiveRound(mult);
   } else if (strength > 0.3) {
     playSound('static/jiesuan.mp3');
-    doCall(pid, false);
-    addLog(`${player.name} 选择结算`, 'important');
+    doCall(pid, false, false);
+    logSettleAction(pid);
     showNotification(`${player.name} 选择结算`);
     await finishRound();
   } else {
@@ -3056,12 +3646,10 @@ async function afterBettingRoundComplete() {
         }
       });
       renderTable();
-      addLog(`第${G.currentCardRound + 1}张牌已揭示`, 'system-log');
       await delay(400);
     }
     // 进入下一张牌轮次
     const nextRound = G.currentCardRound + 1;
-    addLog(`进入第${nextRound}张牌轮次`, 'system-log');
     await delay(500);
     await startBettingRound(nextRound);
   } else {
@@ -3088,9 +3676,10 @@ async function aiDecision(pid) {
         // 强牌踢注
         playSound('static/tizhu.mp3');
         const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-        doCall(pid, false);
+        const callAmount = G.roundBetMultiplier * G.ante;
+        doCall(pid, false, false);
         G.kickCount++;
-        addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
+        addLogEvent({ kind: 'kick', pid, mult, amount: callAmount, kickNo: G.kickCount });
         showNotification(`${player.name} 踢注 ${mult}倍！`);
         await delay(800);
         await startDecisiveRound(mult);
@@ -3098,8 +3687,8 @@ async function aiDecision(pid) {
       } else if (strength > 0.35) {
         // 结算
         playSound('static/jiesuan.mp3');
-        doCall(pid, false);
-        addLog(`${player.name} 选择结算`, 'important');
+        doCall(pid, false, false);
+        logSettleAction(pid);
         showNotification(`${player.name} 选择结算`);
         await finishRound();
         return;
@@ -3152,17 +3741,18 @@ async function aiDecision(pid) {
     if (strength > 0.7 && canKick) {
       playSound('static/tizhu.mp3');
       const mult = Math.min(3, Math.max(G.roundBetMultiplier, G.minBetMultiplier));
-      doCall(pid, false);
+      const callAmount = G.roundBetMultiplier * G.ante;
+      doCall(pid, false, false);
       G.kickCount++;
-      addLog(`${player.name} 踢注 ${mult}倍！（第${G.kickCount}/${MAX_KICK_COUNT}次）`, 'important');
+      addLogEvent({ kind: 'kick', pid, mult, amount: callAmount, kickNo: G.kickCount });
       showNotification(`${player.name} 踢注 ${mult}倍！`);
       await delay(800);
       await startDecisiveRound(mult);
       return;
     } else if (strength > 0.3) {
       playSound('static/jiesuan.mp3');
-      doCall(pid, false);
-      addLog(`${player.name} 选择结算`, 'important');
+      doCall(pid, false, false);
+      logSettleAction(pid);
       showNotification(`${player.name} 选择结算`);
       await finishRound();
       return;
@@ -3230,7 +3820,7 @@ async function finishRound() {
     // 只剩一人直接获胜
     const winner = active[0];
     winner.chips += G.pot;
-    addLog(`${winner.name} 获胜（其他人全部弃牌），赢得 ${G.pot}！`, 'important');
+    completeHandLog([winner], G.pot, G.pot, null, 'fold');
     showResultModal([winner], G.pot);
     return;
   }
@@ -3254,9 +3844,9 @@ async function finishRound() {
   winners.forEach(w => w.chips += share);
 
   if (winners.length === 1) {
-    addLog(`${winners[0].name} 获胜！(${handTypeName(best)}) 赢得 ${G.pot}`, 'important');
+    completeHandLog(winners, G.pot, share, results, 'showdown');
   } else {
-    addLog(`平局！${winners.map(w => w.name).join('、')} 平分奖池 ${G.pot}`, 'important');
+    completeHandLog(winners, G.pot, share, results, 'tie');
   }
 
   showResultModal(winners, G.pot, results);
@@ -3325,7 +3915,7 @@ function showResultModal(winners, pot, results) {
     <div class="result-list">${rows}</div>
     <div class="result-footer">
       <button type="button" class="btn btn-new" onclick="newRound()">下一回合</button>
-      <small>对局已记入右侧「记录」，可随时查看每一轮行动</small>
+      <small>本局已归入「记录」，可按局回看行动与结算</small>
     </div>
   `;
   modal.classList.remove('hidden');
@@ -3387,6 +3977,10 @@ window.onload = function() {
     soundBtn.setAttribute('aria-pressed', String(soundEnabled));
     soundBtn.setAttribute('aria-label', soundEnabled ? '关闭音效' : '开启音效');
   }
+
+  const gameLogEl = document.getElementById('gameLog');
+  if (gameLogEl) gameLogEl.addEventListener('scroll', onLogScroll, { passive: true });
+  renderLog(true);
 
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
