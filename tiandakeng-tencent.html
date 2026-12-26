@@ -539,7 +539,7 @@ img, svg { display: block; }
   min-height: 62px;
   padding: 8px 20px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   background: linear-gradient(180deg, rgba(9, 31, 59, .985) 0%, rgba(5, 19, 39, .97) 100%);
@@ -554,7 +554,7 @@ img, svg { display: block; }
   background: linear-gradient(90deg, transparent, rgba(255, 222, 131, .55) 24%, rgba(255, 222, 131, .55) 76%, transparent);
   pointer-events: none;
 }
-.top-left { justify-self: start; display: flex; align-items: center; gap: 9px; min-width: 0; }
+.top-left { grid-column: 1; grid-row: 1; justify-self: start; display: flex; align-items: center; gap: 9px; min-width: 0; }
 .topbar-brand { display: flex; align-items: center; gap: 9px; padding-right: 8px; }
 .brand-seal {
   width: 36px; height: 36px; flex: 0 0 auto;
@@ -577,23 +577,7 @@ img, svg { display: block; }
   color: #93acc7; font-size: 11px; white-space: nowrap;
 }
 .meta-pill b { color: #ffe080; font-family: var(--font-num); font-size: 14px; font-weight: 800; }
-.top-center { justify-self: center; min-width: 0; }
-.top-pot {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 7px 17px 7px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 211, 102, .55);
-  background: linear-gradient(180deg, rgba(51, 41, 18, .72), rgba(13, 31, 49, .84));
-  box-shadow: 0 0 0 2px rgba(4, 16, 31, .6), inset 0 1px 0 rgba(255, 255, 255, .13), 0 5px 16px rgba(0, 0, 0, .3);
-  color: #ddc07a; font-size: 12px; letter-spacing: .06em; white-space: nowrap;
-}
-.top-pot::before {
-  content: ""; width: 15px; height: 15px; flex: 0 0 auto; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff5b1, #ffd152 45%, #c47a10 72%, #7b4700);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .26), 0 1px 1px rgba(0, 0, 0, .4);
-}
-.top-pot strong { color: #ffe170; font-family: var(--font-num); font-size: 20px; font-weight: 900; line-height: 1; text-shadow: 0 1px 0 #864306; }
-.top-actions { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.top-actions { grid-column: 2; grid-row: 1; justify-self: end; display: flex; align-items: center; gap: 8px; }
 .top-btn {
   min-height: 36px;
   padding: 0 12px;
@@ -1468,10 +1452,6 @@ img, svg { display: block; }
 }
 @media (max-width: 880px) {
   .top-bar { padding-left: 12px; padding-right: 12px; }
-  .top-center { display: none; }
-  .top-bar { grid-template-columns: minmax(0, 1fr) auto; }
-  .top-actions { grid-column: 2; grid-row: 1; }
-  .top-left { grid-column: 1; grid-row: 1; }
   .brand-copy strong { font-size: 16px; }
   .brand-seal { width: 33px; height: 33px; font-size: 20px; }
   .meta-pill { padding: 4px 8px; font-size: 10px; }
@@ -1829,9 +1809,6 @@ img, svg { display: block; }
     <span class="meta-pill">第 <b id="roundNum">1</b> 回合</span>
     <span class="meta-pill ante-pill">底注 <b id="topAnte">20</b></span>
   </div>
-  <div class="top-center">
-    <div class="top-pot" aria-live="polite">奖池 <strong id="topPot">0</strong></div>
-  </div>
   <div class="top-actions">
     <button type="button" class="top-btn" onclick="openRules()" aria-label="查看玩法规则">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17.5H7.5A2.5 2.5 0 0 0 5 22V4.5Z"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H20M9 7h6M9 11h5"/></svg>
@@ -1871,7 +1848,7 @@ img, svg { display: block; }
 
     <div class="table-center">
       <div class="round-banner"><i aria-hidden="true"></i><span id="stageLabel">等待入座</span></div>
-      <div class="pot-display">
+      <div class="pot-display" aria-live="polite" aria-atomic="true">
         <div class="pot-coins" aria-hidden="true"><span></span><span></span><span></span></div>
         <span class="pot-label">本局奖池</span>
         <span class="pot-amount" id="potAmount">0</span>
@@ -2385,7 +2362,6 @@ function renderTable() {
   });
 
   document.getElementById('potAmount').textContent = formatNumber(G.pot);
-  document.getElementById('topPot').textContent = formatNumber(G.pot);
   document.getElementById('deckCount').textContent = G.deck.length;
   document.getElementById('roundNum').textContent = G.roundNum;
   document.getElementById('topAnte').textContent = formatNumber(G.ante);

@@ -24,7 +24,7 @@ body {
 .top-bar {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
@@ -40,7 +40,6 @@ body {
   min-width: 0;
 }
 .top-left { justify-self: start; }
-.top-center { justify-self: center; }
 .top-right { justify-self: end; gap: 8px; }
 .top-bar .brand {
   font-weight: bold;
@@ -48,13 +47,6 @@ body {
   letter-spacing: 1px;
 }
 .top-bar .round, .top-bar .ante-info { color: #cfcfcf; }
-.top-bar .pot {
-  font-size: clamp(18px, 1.5vw, 23px);
-  color: #ffd700;
-  font-weight: bold;
-  letter-spacing: 1px;
-  text-shadow: 0 0 14px rgba(255,215,0,0.35);
-}
 .top-bar .log-btn, .top-bar .icon-btn {
   background: rgba(255,215,0,0.07);
   border: 1px solid rgba(255,215,0,0.35);
@@ -882,7 +874,6 @@ body {
   .top-group { gap: 8px; }
   .top-bar .ante-info { display: none; }
   .top-bar .brand { font-size: 13px; }
-  .top-bar .pot { font-size: 16px; }
   .top-bar .log-btn, .top-bar .icon-btn { padding: 4px 9px; font-size: 12px; }
   .game-log-container { top: 40px; }
   .modal { min-width: 300px; padding: 20px; }
@@ -922,9 +913,6 @@ body {
     <span class="round">第 <span id="roundNum">1</span> 回合</span>
     <span class="ante-info">底注 <span id="topAnte">20</span></span>
   </div>
-  <div class="top-center">
-    <span class="pot">奖池 <span id="topPot">0</span></span>
-  </div>
   <div class="top-group top-right">
     <button class="log-btn" onclick="toggleLog()">日志</button>
     <button id="musicToggle" class="icon-btn music-btn" onclick="toggleSound()">音效</button>
@@ -946,7 +934,7 @@ body {
       <span class="ring-mark ring-se">♦</span>
       <span class="ring-mark ring-sw">♣</span>
     </div>
-    <div class="pot-display">
+    <div class="pot-display" aria-live="polite" aria-atomic="true">
       <span class="pot-label">奖池</span>
       <span class="pot-amount" id="potAmount">0</span>
     </div>
@@ -1290,7 +1278,6 @@ function renderTable() {
   });
 
   document.getElementById('potAmount').textContent = G.pot;
-  document.getElementById('topPot').textContent = G.pot;
   document.getElementById('deckCount').textContent = G.deck.length;
   document.getElementById('roundNum').textContent = G.roundNum;
   document.getElementById('topAnte').textContent = G.ante;
