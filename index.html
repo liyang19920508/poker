@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#071a33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="填大坑">
 <title>填大坑 · 欢乐经典场</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2c57'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-size='46' fill='%23ffd35a'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
 <style>
@@ -52,6 +56,8 @@ html {
 }
 
 body {
+  /* 作为尺寸查询容器：手机竖屏自动横屏时，界面按旋转后的「逻辑横屏」尺寸布局 */
+  container-type: size;
   min-height: 100%;
   height: 100dvh;
   margin: 0;
@@ -145,7 +151,7 @@ img, svg { display: block; }
 }
 .bg-ray {
   position: absolute;
-  width: 30vw; height: 145vh; top: -24vh;
+  width: 30cqw; height: 145cqh; top: -24cqh;
   background: linear-gradient(90deg, transparent, rgba(134, 195, 255, .055), transparent);
   filter: blur(10px);
   transform: rotate(25deg);
@@ -228,13 +234,13 @@ img, svg { display: block; }
   z-index: 2;
   width: 100%;
   max-width: 1400px;
-  min-height: calc(100dvh - 156px);
+  min-height: calc(100cqh - 156px);
   margin: 0 auto;
-  padding: clamp(12px, 2.4vh, 32px) 42px 22px;
+  padding: clamp(12px, 2.4cqh, 32px) 42px 22px;
   display: grid;
   grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   align-items: center;
-  gap: clamp(20px, 3vw, 52px);
+  gap: clamp(20px, 3cqw, 52px);
 }
 .hero-copy { position: relative; z-index: 4; min-width: 0; animation: riseIn .6s cubic-bezier(.2, .8, .2, 1) both; }
 .eyebrow {
@@ -249,11 +255,11 @@ img, svg { display: block; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }
 .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #ffd45e; box-shadow: 0 0 9px rgba(255, 202, 75, .8); }
-.title-row { display: flex; align-items: flex-end; gap: clamp(12px, 1.5vw, 22px); margin: 22px 0 16px; }
+.title-row { display: flex; align-items: flex-end; gap: clamp(12px, 1.5cqw, 22px); margin: 22px 0 16px; }
 .hero-title {
   margin: 0;
   color: #ffd35c;
-  font-size: clamp(74px, 8.3vw, 128px);
+  font-size: clamp(74px, 8.3cqw, 128px);
   font-weight: 900;
   line-height: .86;
   letter-spacing: -.065em;
@@ -378,7 +384,7 @@ img, svg { display: block; }
   position: relative;
   z-index: 2;
   width: 100%;
-  height: clamp(500px, 69vh, 660px);
+  height: clamp(500px, 69cqh, 660px);
   animation: riseIn .7s .08s cubic-bezier(.2, .8, .2, 1) both;
 }
 .showcase-glow {
@@ -389,7 +395,7 @@ img, svg { display: block; }
 }
 .showcase-ring {
   position: absolute; left: 50%; top: 44%;
-  width: min(37vw, 520px); aspect-ratio: 1;
+  width: min(37cqw, 520px); aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   background: radial-gradient(circle at 48% 45%, rgba(35, 165, 145, .16), rgba(5, 35, 60, .07) 56%, transparent 70%);
@@ -419,7 +425,7 @@ img, svg { display: block; }
 }
 .showcase-table {
   position: absolute; left: 50%; bottom: 9%;
-  width: min(37vw, 540px); height: 155px;
+  width: min(37cqw, 540px); height: 155px;
   border-radius: 50%;
   transform: translateX(-50%) rotateX(62deg);
   background: radial-gradient(ellipse at 50% 50%, #1da282 0%, #117264 45%, #0a4c4d 73%, #052c36 100%);
@@ -437,7 +443,7 @@ img, svg { display: block; }
 .showcard-stage { position: absolute; inset: 0; }
 .show-card {
   position: absolute; left: 50%; top: 48%;
-  width: clamp(134px, 12.3vw, 178px);
+  width: clamp(134px, 12.3cqw, 178px);
   aspect-ratio: 5 / 7;
   padding: 11px 12px;
   border-radius: 16px;
@@ -457,9 +463,9 @@ img, svg { display: block; }
 .show-card.fan-4 { z-index: 3; transform: translate(-30%, -50%) rotate(12.5deg); filter: brightness(.94); }
 .show-card.fan-5 { z-index: 2; transform: translate(-12%, -43%) rotate(25deg); filter: brightness(.86) saturate(.88); }
 .fan-corner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 26px; line-height: .82; font-family: var(--font-num); }
-.fan-corner b { font-size: clamp(28px, 2.7vw, 38px); font-weight: 900; letter-spacing: -.04em; }
-.fan-corner span { margin-top: 3px; font-size: clamp(18px, 1.8vw, 25px); line-height: 1; }
-.fan-pip { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); font-size: clamp(66px, 6.1vw, 90px); line-height: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, .07); }
+.fan-corner b { font-size: clamp(28px, 2.7cqw, 38px); font-weight: 900; letter-spacing: -.04em; }
+.fan-corner span { margin-top: 3px; font-size: clamp(18px, 1.8cqw, 25px); line-height: 1; }
+.fan-pip { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%); font-size: clamp(66px, 6.1cqw, 90px); line-height: 1; text-shadow: 0 2px 0 rgba(0, 0, 0, .07); }
 .showcase-chips { position: absolute; left: 4%; bottom: 16%; z-index: 8; width: 118px; height: 110px; }
 .show-chip {
   position: absolute; width: 66px; height: 66px; border-radius: 50%;
@@ -599,6 +605,9 @@ img, svg { display: block; }
 .sound-btn.on .icon-off { display: none; }
 .sound-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: #617b98; transition: background .16s ease, box-shadow .16s ease; }
 .sound-btn.on .sound-dot { background: #7ff05b; box-shadow: 0 0 8px #7ff05b; }
+.fs-icon-collapse { display: none; }
+html.is-fullscreen .fs-icon-expand { display: none; }
+html.is-fullscreen .fs-icon-collapse { display: inline-block; }
 
 /* =========================================================
    牌桌
@@ -653,7 +662,7 @@ img, svg { display: block; }
   content: "♠"; position: absolute; left: 50%; top: 47%;
   transform: translate(-50%, -50%) rotate(6deg);
   color: rgba(255, 255, 255, .028);
-  font-size: min(29vw, 400px); line-height: 1;
+  font-size: min(29cqw, 400px); line-height: 1;
   pointer-events: none;
 }
 .table-brand {
@@ -714,7 +723,7 @@ img, svg { display: block; }
 .pot-label { padding-left: .26em; color: #d4b774; font-size: 10px; font-weight: 700; letter-spacing: .26em; }
 .pot-amount {
   color: #ffe06b;
-  font-family: var(--font-num); font-size: clamp(32px, 2.6vw, 42px); font-weight: 900; line-height: 1;
+  font-family: var(--font-num); font-size: clamp(32px, 2.6cqw, 42px); font-weight: 900; line-height: 1;
   text-shadow: 0 2px 0 #7e3c05, 0 0 18px rgba(255, 193, 62, .32);
 }
 .deck-info { display: none; color: #a7c5c8; font-size: 10px; letter-spacing: .035em; white-space: nowrap; }
@@ -722,7 +731,7 @@ img, svg { display: block; }
 
 /* 牌堆余量 */
 .remaining-cards {
-  position: absolute; left: clamp(18px, 2vw, 30px); bottom: 18px; z-index: 12;
+  position: absolute; left: clamp(18px, 2cqw, 30px); bottom: 18px; z-index: 12;
   display: flex; align-items: center; gap: 10px;
   padding: 8px 13px 8px 11px;
   border-radius: 16px;
@@ -754,16 +763,16 @@ img, svg { display: block; }
 
 /* 玩家座位 */
 .player-area {
-  --card-w: clamp(58px, 4.7vw, 78px);
+  --card-w: clamp(58px, 4.7cqw, 78px);
   position: absolute; z-index: 22;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
   transition: opacity .25s ease, filter .25s ease;
 }
 .player-top-left { top: 18px; left: 23%; transform: translateX(-50%); }
 .player-top-right { top: 18px; right: 23%; left: auto; transform: translateX(50%); }
-.player-left { top: 47%; left: clamp(14px, 2vw, 34px); transform: translateY(-50%); }
-.player-right { top: 47%; right: clamp(14px, 2vw, 34px); left: auto; transform: translateY(-50%); }
-.player-bottom { --card-w: clamp(80px, 6.6vw, 98px); left: 50%; bottom: 108px; transform: translateX(-50%); gap: 7px; }
+.player-left { top: 47%; left: clamp(14px, 2cqw, 34px); transform: translateY(-50%); }
+.player-right { top: 47%; right: clamp(14px, 2cqw, 34px); left: auto; transform: translateY(-50%); }
+.player-bottom { --card-w: clamp(80px, 6.6cqw, 98px); left: 50%; bottom: 108px; transform: translateX(-50%); gap: 7px; }
 .player-bottom .player-info { gap: 9px; padding: 5px 17px 5px 6px; }
 .player-info {
   position: relative;
@@ -800,13 +809,13 @@ img, svg { display: block; }
 }
 .player-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.12; }
 .name-line { display: flex; align-items: center; gap: 5px; }
-.player-name { color: #fff; font-size: clamp(13px, 1vw, 15px); font-weight: 800; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
+.player-name { color: #fff; font-size: clamp(13px, 1cqw, 15px); font-weight: 800; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .role-tag { padding: 1px 4px; border-radius: 4px; color: #88c5eb; background: rgba(65, 165, 224, .15); font-size: 8px; font-weight: 600; line-height: 1.4; }
 .role-tag.role-me { color: #ffe38d; background: rgba(255, 200, 72, .16); }
 .player-chips {
   display: inline-flex; align-items: center; gap: 4px;
   color: #ffe18a;
-  font-family: var(--font-num); font-size: clamp(13px, 1vw, 15px); font-weight: 800; line-height: 1.08;
+  font-family: var(--font-num); font-size: clamp(13px, 1cqw, 15px); font-weight: 800; line-height: 1.08;
   white-space: nowrap;
 }
 .player-chips::before {
@@ -979,7 +988,7 @@ img, svg { display: block; }
 .actions-panel {
   position: fixed; left: 50%; bottom: 16px; z-index: 240;
   width: max-content;
-  max-width: min(960px, calc(100vw - 24px));
+  max-width: min(960px, calc(100cqw - 24px));
   padding: 10px 14px 10px 18px;
   display: flex; align-items: center; gap: 13px;
   transform: translateX(-50%);
@@ -1089,7 +1098,7 @@ img, svg { display: block; }
    ========================================================= */
 .notification {
   position: fixed; z-index: 350;
-  max-width: calc(100vw - 20px);
+  max-width: calc(100cqw - 20px);
   padding: 8px 17px;
   opacity: 0;
   transform: translate(-50%, 6px) scale(.92);
@@ -1136,7 +1145,7 @@ img, svg { display: block; }
 .drawer-scrim.show { opacity: 1; visibility: visible; }
 .game-log-container {
   position: fixed; top: 62px; right: 0; bottom: 0; z-index: 360;
-  width: min(420px, 94vw);
+  width: min(420px, 94cqw);
   display: flex; flex-direction: column;
   transform: translateX(105%);
   visibility: hidden;
@@ -1289,7 +1298,7 @@ img, svg { display: block; }
   0%, 100% { opacity: 1; }
   50% { opacity: .35; }
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .log-legend { display: none; }
   .log-dash { padding: 8px 9px 0; }
   .log-toolbar { padding: 8px 9px 6px; }
@@ -1317,7 +1326,7 @@ img, svg { display: block; }
 .result-dialog {
   position: relative;
   width: min(860px, 100%);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100cqh - 32px);
   overflow-y: auto;
   border-radius: 27px;
   border: 1px solid rgba(255, 214, 112, .5);
@@ -1331,7 +1340,7 @@ img, svg { display: block; }
 .result-kicker { display: inline-flex; align-items: center; gap: 8px; color: #9ec4e0; font-size: 10px; font-weight: 700; letter-spacing: .2em; }
 .result-kicker::before, .result-kicker::after { content: ""; width: 24px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 214, 114, .55)); }
 .result-kicker::after { transform: rotate(180deg); }
-.result-hero h2 { margin: 9px 0 5px; color: #fff5d6; font-size: clamp(25px, 3vw, 34px); font-weight: 900; letter-spacing: .035em; line-height: 1.24; text-shadow: 0 2px 0 rgba(0, 0, 0, .24); }
+.result-hero h2 { margin: 9px 0 5px; color: #fff5d6; font-size: clamp(25px, 3cqw, 34px); font-weight: 900; letter-spacing: .035em; line-height: 1.24; text-shadow: 0 2px 0 rgba(0, 0, 0, .24); }
 .result-hero p { margin: 0; color: #aac5df; font-size: 12px; line-height: 1.6; }
 .result-prize { display: inline-flex; align-items: baseline; gap: 8px; margin-top: 11px; padding: 6px 17px; color: #d8ba76; font-size: 11px; border-radius: 999px; border: 1px solid rgba(255, 211, 102, .32); background: rgba(5, 20, 38, .58); }
 .result-prize strong { color: #ffe06e; font-family: var(--font-num); font-size: 28px; font-weight: 900; line-height: 1; text-shadow: 0 2px 0 #824006; }
@@ -1365,7 +1374,7 @@ img, svg { display: block; }
 .rules-dialog {
   position: relative;
   width: min(760px, 100%);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100cqh - 32px);
   overflow-y: auto;
   border-radius: 25px;
   border: 1px solid rgba(255, 214, 112, .43);
@@ -1390,6 +1399,18 @@ img, svg { display: block; }
 .rules-ok { flex: 0 0 auto; min-height: 39px; padding: 0 20px; color: #193d0e; font-size: 13px; font-weight: 900; border: 1px solid #e1ffb0; border-radius: 12px; background: linear-gradient(180deg, #caff79, #69d634); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 3px 0 #28751c, 0 6px 12px rgba(0, 0, 0, .25); cursor: pointer; }
 .rules-ok:hover { filter: brightness(1.05); }
 .rules-ok:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 1px 0 #28751c; }
+
+/* =========================================================
+   全屏引导（微信 / 不支持全屏的浏览器）
+   ========================================================= */
+#fsGuideModal { z-index: 720; }
+.fs-guide-dialog { width: min(480px, 100%); }
+.fs-guide-body { display: flex; flex-direction: column; gap: 11px; padding: 2px 25px 6px; }
+.fs-guide-lead { margin: 0; color: #d3e3f4; font-size: 13px; line-height: 1.75; }
+.fs-guide-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fs-guide-steps li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; color: #e5effb; font-size: 12.5px; line-height: 1.65; border: 1px solid rgba(255, 255, 255, .075); border-radius: 13px; background: rgba(255, 255, 255, .04); }
+.fs-step-num { flex: 0 0 auto; width: 21px; height: 21px; margin-top: 1px; display: grid; place-items: center; color: #492a04; font-family: var(--font-num); font-size: 12px; font-weight: 900; border-radius: 50%; background: linear-gradient(180deg, #ffe897, #ffc343); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
+.fs-guide-note { margin: 0; padding: 9px 11px; color: #9fb8d2; font-size: 11.5px; line-height: 1.65; border-left: 2px solid rgba(255, 211, 102, .55); border-radius: 0 9px 9px 0; background: rgba(255, 211, 102, .055); }
 
 /* =========================================================
    动效
@@ -1421,7 +1442,7 @@ img, svg { display: block; }
 /* =========================================================
    响应式
    ========================================================= */
-@media (max-width: 1180px) {
+@container (max-width: 1180px) {
   .lobby-main { grid-template-columns: minmax(0, 1fr) minmax(0, .94fr); gap: 24px; padding-left: 32px; padding-right: 32px; }
   .lobby-header, .lobby-footer { padding-left: 32px; padding-right: 32px; }
   .showcase-tag.tag-b { top: 24%; left: -2%; }
@@ -1431,14 +1452,14 @@ img, svg { display: block; }
   .remaining-cards { display: none; }
   .deck-info { display: block; }
 }
-@media (max-width: 1080px) {
+@container (max-width: 1080px) {
   .lobby-main { grid-template-columns: minmax(0, 1fr); padding-top: 14px; padding-bottom: 30px; align-items: start; }
   .lobby-showcase { display: none; }
   .hero-copy { max-width: 600px; margin: 0 auto; width: 100%; }
-  .hero-title { font-size: clamp(76px, 12vw, 118px); }
+  .hero-title { font-size: clamp(76px, 12cqw, 118px); }
   .setup-panel { max-width: 600px; }
 }
-@media (max-width: 1100px) {
+@container (max-width: 1100px) {
   .brand-copy small { display: none; }
   .meta-pill.ante-pill { display: none; }
   .table-brand { top: 16px; }
@@ -1450,7 +1471,7 @@ img, svg { display: block; }
   .top-actions { gap: 6px; }
   .top-btn { padding: 0 10px; }
 }
-@media (max-width: 880px) {
+@container (max-width: 880px) {
   .top-bar { padding-left: 12px; padding-right: 12px; }
   .brand-copy strong { font-size: 16px; }
   .brand-seal { width: 33px; height: 33px; font-size: 20px; }
@@ -1461,18 +1482,17 @@ img, svg { display: block; }
   .table-brand { display: none; }
   .game-log-container { top: 54px; }
 }
-@media (max-width: 760px) {
-  body { height: 100dvh; }
+@container (max-width: 760px) {
   .lobby-header { min-height: 62px; padding: 14px 18px 6px; }
   .lobby-brandmark strong { font-size: 15px; }
   .lobby-brandmark small { display: none; }
   .lobby-seal { width: 34px; height: 34px; border-radius: 10px; font-size: 21px; }
   .lobby-chip { display: none; }
   .lobby-rule-btn { padding: 7px 11px; font-size: 11px; }
-  .lobby-main { min-height: calc(100dvh - 100px); display: flex; flex-direction: column; justify-content: center; padding: 18px 18px 20px; }
+  .lobby-main { min-height: calc(100cqh - 100px); display: flex; flex-direction: column; justify-content: center; padding: 18px 18px 20px; }
   .eyebrow { padding: 6px 11px; font-size: 10px; letter-spacing: .07em; }
   .title-row { gap: 12px; margin: 17px 0 13px; }
-  .hero-title { font-size: clamp(64px, 19.5vw, 96px); }
+  .hero-title { font-size: clamp(64px, 19.5cqw, 96px); }
   .title-side { gap: 6px; padding-bottom: 4px; }
   .title-side .edition { padding: 4px 7px; font-size: 10px; }
   .title-side .en { display: none; }
@@ -1590,8 +1610,11 @@ img, svg { display: block; }
   .rules-footer { padding: 10px 17px 17px; }
   .rules-footer small { display: none; }
   .rules-ok { width: 100%; }
+  .fs-guide-body { padding: 0 15px 4px; gap: 8px; }
+  .fs-guide-lead { font-size: 12px; }
+  .fs-guide-steps li { gap: 8px; padding: 8px 9px; font-size: 11.5px; }
 }
-@media (max-width: 760px) and (max-height: 710px) {
+@container (max-width: 760px) and (max-height: 710px) {
   .player-area { --card-w: 38px; gap: 2px; }
   .player-avatar { width: 32px; height: 32px; }
   .player-info { padding: 2px 7px 2px 3px; }
@@ -1607,8 +1630,8 @@ img, svg { display: block; }
   .actions-head { padding-bottom: 4px; }
   .btn { min-height: 38px; }
 }
-@media (max-width: 420px) {
-  .hero-title { font-size: clamp(62px, 20vw, 86px); }
+@container (max-width: 420px) {
+  .hero-title { font-size: clamp(62px, 20cqw, 86px); }
   .hero-desc { font-size: 12px; }
   .player-area { --card-w: 41px; }
   .player-bottom { --card-w: 56px; }
@@ -1624,7 +1647,7 @@ img, svg { display: block; }
   .result-cards .card { --card-w: 32px; }
   .result-cards .card-empty { --card-w: 32px; }
 }
-@media (max-width: 360px) {
+@container (max-width: 360px) {
   .hero-title { font-size: 62px; }
   .title-side { display: none; }
   .option-group { gap: 4px; }
@@ -1633,10 +1656,198 @@ img, svg { display: block; }
   .top-actions { gap: 4px; }
   .brand-copy strong { font-size: 14px; }
 }
-@media (max-height: 690px) and (min-width: 761px) {
+@container (max-height: 690px) and (min-width: 761px) {
   .player-bottom { bottom: 95px; }
   .player-left, .player-right { top: 49%; }
   .table-brand { display: none; }
+}
+/* =========================================================
+   矮横屏（手机横屏）：大厅与牌桌压进一屏
+   ========================================================= */
+@container (max-height: 520px) {
+  /* 大厅 */
+  .lobby-header { min-height: 44px; padding: 5px 16px; }
+  .lobby-brandmark strong { font-size: 15px; }
+  .lobby-brandmark small { display: none; }
+  .lobby-seal { width: 32px; height: 32px; border-radius: 10px; font-size: 19px; }
+  .lobby-chip { display: none; }
+  .lobby-rule-btn { padding: 6px 10px; font-size: 11px; }
+  .lobby-main { min-height: calc(100cqh - 44px); display: flex; flex-direction: column; justify-content: center; padding: 4px 16px 10px; }
+  .lobby-showcase { display: none; }
+  .hero-copy { max-width: none; width: 100%; }
+  .eyebrow, .hero-desc, .fact-row, .lobby-footer { display: none; }
+  .title-row { justify-content: center; align-items: center; gap: 10px; margin: 2px 0 4px; }
+  .hero-title { font-size: clamp(38px, 14cqh, 52px); line-height: 1.05; }
+  .title-side { padding-bottom: 0; gap: 4px; }
+  .title-side .edition { padding: 3px 6px; font-size: 9px; }
+  .title-side .en { display: none; }
+  .setup-panel { max-width: 560px; margin: 0 auto; padding: 9px 12px 10px; border-radius: 16px; }
+  .setup-panel-head { margin-bottom: 6px; }
+  .setup-panel-head strong { font-size: 12px; }
+  .setup-panel-head span { display: none; }
+  .setup-field { grid-template-columns: 92px minmax(0, 1fr); gap: 6px; margin-bottom: 6px; }
+  .field-label { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 0; }
+  .field-label strong { font-size: 12px; }
+  .field-label small { margin: 0; font-size: 9px; }
+  .option-group { gap: 5px; }
+  .option-btn { padding: 4px 3px; border-radius: 9px; }
+  .option-btn b { font-size: 14px; }
+  .option-btn small { display: none; }
+  .play-btn { min-height: 38px; margin-top: 0; font-size: 17px; border-radius: 11px; }
+  .play-btn .play-sub { display: none; }
+  .setup-hint { display: none; }
+
+  /* 顶栏 */
+  .top-bar { min-height: 44px; padding: 4px 12px; gap: 7px; }
+  .brand-seal { width: 30px; height: 30px; font-size: 18px; }
+  .brand-copy strong { font-size: 15px; }
+  .brand-copy small { display: none; }
+  .top-btn { min-height: 32px; padding: 0 9px; }
+  .game-log-container { top: 44px; }
+
+  /* 牌桌 */
+  .game-stage { padding: 4px 8px 6px; }
+  .table-container { min-height: 0; height: 100%; border-radius: 22px; }
+  .table-felt { inset: 5px; border-radius: 16px; }
+  .table-brand { display: none; }
+  .table-center { top: 23%; gap: 3px; }
+  .round-banner { padding: 2px 8px; font-size: 9px; }
+  .pot-display { min-width: 122px; padding: 7px 16px 4px; border-radius: 13px; gap: 0; }
+  .pot-coins { top: -8px; }
+  .pot-coins span { width: 15px; height: 15px; }
+  .pot-label { font-size: 8px; }
+  .pot-amount { font-size: 24px; }
+  .deck-info { display: block; font-size: 8px; }
+  .remaining-cards { display: none; }
+
+  /* 玩家 */
+  .player-area { --card-w: 40px; gap: 2px; }
+  .player-top-left { top: 5px; left: 10px; transform: none; align-items: flex-start; }
+  .player-top-right { top: 5px; right: 10px; left: auto; transform: none; align-items: flex-end; }
+  .player-left { top: 48%; left: 8px; transform: translateY(-50%); align-items: flex-start; }
+  .player-right { top: 48%; right: 8px; left: auto; transform: translateY(-50%); align-items: flex-end; }
+  .player-bottom { --card-w: 46px; left: 50%; bottom: 86px; transform: translateX(-50%); gap: 2px; }
+  .player-info { gap: 5px; padding: 2px 9px 2px 3px; }
+  .player-bottom .player-info { gap: 6px; padding: 2px 12px 2px 3px; }
+  .player-avatar { width: 32px; height: 32px; border-width: 1.5px; }
+  .player-bottom .player-avatar { width: 34px; height: 34px; }
+  .seat-badge { min-width: 14px; height: 14px; font-size: 8px; border-width: 1px; right: -3px; bottom: -2px; }
+  .player-name { font-size: 11.5px; }
+  .player-chips { font-size: 11.5px; gap: 3px; }
+  .player-chips::before { width: 9px; height: 9px; }
+  .role-tag { display: none; }
+  .player-bet-info { display: none; }
+  .player-bottom .player-name { font-size: 12.5px; }
+  .player-bottom .player-chips { font-size: 12.5px; }
+  .player-hand-type { padding: 1px 6px; font-size: 9px; }
+  .player-area.active .player-info::after { right: 6px; top: -8px; padding: 1px 4px; font-size: 8px; }
+  .player-area:not(.player-bottom) .card { transform: rotate(var(--tilt, 0deg)) scale(.99); }
+  .cards-row .card + .card { margin-left: calc(var(--card-w) * -.19); }
+  .player-bottom .cards-row .card + .card { margin-left: calc(var(--card-w) * -.055); }
+
+  /* 操作条：横向停靠，跟分横幅单独一行 */
+  .actions-panel { left: 50%; right: auto; bottom: 6px; width: max-content; max-width: calc(100cqw - 16px); transform: translateX(-50%); flex-direction: row; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 16px; }
+  .actions-head { padding: 0 8px 0 0; border-right: 1px solid rgba(255, 255, 255, .13); border-bottom: 0; gap: 6px; }
+  .turn-orb { width: 24px; height: 24px; font-size: 11px; }
+  .actions-head strong { font-size: 11.5px; }
+  .actions-head small { margin-top: 1px; font-size: 8.5px; }
+  .action-content { gap: 6px; flex-wrap: nowrap; justify-content: center; }
+  .actions-panel.has-follow { flex-wrap: wrap; row-gap: 4px; }
+  .follow-banner { flex: 0 0 100%; gap: 5px; padding: 3px 8px; font-size: 10px; border-radius: 9px; }
+  .follow-tag { padding: 1px 6px; font-size: 10px; }
+  .btn { min-height: 38px; padding: 0 13px; gap: 5px; font-size: 13.5px; border-radius: 11px; }
+  .btn-with-sub { padding-top: 3px; padding-bottom: 2px; }
+  .btn-with-sub small { font-size: 8.5px; }
+  .bet-selector { flex: 0 1 auto; gap: 3px; padding: 3px; border-radius: 10px; }
+  .bet-selector .selector-label { padding: 0 1px 0 4px; font-size: 9px; }
+  .bet-opt { flex: 0 0 auto; min-width: 40px; max-width: none; padding: 3px 5px 2px; border-radius: 8px; }
+  .bet-opt b { font-size: 11px; }
+  .bet-opt small { font-size: 8px; }
+  .notification { font-size: 11.5px; padding: 6px 12px; }
+  .countdown-ring { width: 42px; height: 42px; }
+  .countdown-number { font-size: 17px; }
+  .fs-guide-dialog .rules-header { padding: 13px 17px 8px; }
+  .fs-guide-dialog .rules-title small { margin-bottom: 3px; }
+  .fs-guide-dialog .rules-title h2 { font-size: 19px; }
+  .fs-guide-dialog .fs-guide-body { padding: 0 17px 4px; gap: 7px; }
+  .fs-guide-dialog .fs-guide-lead { font-size: 11.5px; line-height: 1.6; }
+  .fs-guide-dialog .fs-guide-steps li { padding: 6px 8px; font-size: 11px; line-height: 1.55; }
+  .fs-guide-dialog .fs-guide-note { padding: 6px 8px; font-size: 10.5px; line-height: 1.55; }
+  .fs-guide-dialog .rules-footer { padding: 8px 17px 12px; }
+}
+/* 极矮横屏（如 568×320）：再收一档，避免奖池与底部玩家、上下座位互相压住 */
+@container (max-height: 345px) {
+  .top-bar { min-height: 40px; padding: 3px 10px; }
+  .brand-seal { width: 27px; height: 27px; font-size: 16px; }
+  .brand-copy strong { font-size: 14px; }
+  .top-btn { min-height: 30px; padding: 0 8px; font-size: 11px; }
+  .game-log-container { top: 40px; }
+  .game-stage { padding: 3px 7px 5px; }
+  .table-center { top: 20%; gap: 2px; }
+  .round-banner { padding: 1px 7px; font-size: 8px; }
+  .pot-display { min-width: 108px; padding: 6px 13px 3px; }
+  .pot-label { font-size: 7.5px; }
+  .pot-amount { font-size: 21px; }
+  .deck-info { font-size: 7.5px; }
+  .player-area { --card-w: 32px; gap: 1px; }
+  .player-top-left { top: 3px; left: 8px; }
+  .player-top-right { top: 3px; right: 8px; }
+  .player-left { top: 50%; left: 6px; }
+  .player-right { top: 50%; right: 6px; }
+  .player-bottom { --card-w: 38px; bottom: 76px; }
+  .player-info { gap: 4px; padding: 1px 7px 1px 2px; }
+  .player-avatar { width: 28px; height: 28px; }
+  .player-bottom .player-avatar { width: 30px; height: 30px; }
+  .player-name { font-size: 11px; }
+  .player-chips { font-size: 11px; }
+  .seat-badge { min-width: 13px; height: 13px; font-size: 7.5px; }
+  .player-bottom .player-info { padding: 1px 9px 1px 2px; }
+  .actions-panel { bottom: 5px; gap: 6px; padding: 4px 8px; border-radius: 14px; }
+  .actions-head { gap: 5px; padding-right: 6px; }
+  .turn-orb { width: 20px; height: 20px; font-size: 9px; }
+  .actions-head strong { font-size: 10.5px; }
+  .actions-head small { font-size: 8px; }
+  .btn { min-height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 10px; }
+  .btn-with-sub small { font-size: 8px; }
+  .bet-selector { padding: 2px; gap: 2px; }
+  .bet-opt { min-width: 36px; padding: 2px 4px; }
+  .bet-opt b { font-size: 10px; }
+  .bet-opt small { font-size: 7.5px; }
+  .actions-panel.has-follow { row-gap: 3px; }
+  .follow-banner { padding: 2px 7px; font-size: 9.5px; }
+  .notification { font-size: 11px; padding: 5px 10px; }
+  .countdown-ring { width: 36px; height: 36px; }
+  .countdown-number { font-size: 15px; }
+  .fs-guide-dialog .rules-header { padding: 8px 14px 5px; }
+  .fs-guide-dialog .rules-title small { margin-bottom: 2px; font-size: 8px; }
+  .fs-guide-dialog .rules-title h2 { font-size: 17px; }
+  .fs-guide-dialog .modal-close-btn { width: 28px; height: 28px; font-size: 17px; }
+  .fs-guide-dialog .fs-guide-body { padding: 0 14px 2px; gap: 5px; }
+  .fs-guide-dialog .fs-guide-lead { font-size: 10.5px; line-height: 1.45; }
+  .fs-guide-dialog .fs-guide-steps { gap: 5px; }
+  .fs-guide-dialog .fs-guide-steps li { gap: 7px; padding: 4px 7px; font-size: 10px; line-height: 1.45; }
+  .fs-guide-dialog .fs-step-num { width: 17px; height: 17px; font-size: 10px; }
+  .fs-guide-dialog .fs-guide-note { padding: 4px 7px; font-size: 9.5px; line-height: 1.45; }
+  .fs-guide-dialog .rules-footer { padding: 5px 14px 8px; }
+  .fs-guide-dialog .rules-ok { min-height: 32px; padding: 0 14px; font-size: 12px; }
+}
+/* 手机竖屏打开时：把整个界面自动旋转 90° 作为横屏显示，
+   无需依赖 Screen Orientation API（iOS Safari 不支持锁定方向）。
+   旋转后的 body 尺寸按「逻辑横屏」计算，上面的容器查询照常生效。 */
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 600px) {
+  html { overflow: hidden; }
+  body {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100dvh;
+    height: 100dvw;
+    min-height: 0;
+    transform-origin: top left;
+    transform: translateX(100vw) rotate(90deg);
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1673,6 +1884,11 @@ img, svg { display: block; }
       <button type="button" class="lobby-rule-btn" onclick="openRules()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17.5H7.5A2.5 2.5 0 0 0 5 22V4.5Z"/><path d="M5 19.5A2.5 2.5 0 0 1 7.5 17H20M9 7h6M9 11h5"/></svg>
         玩法规则
+      </button>
+      <button type="button" class="lobby-rule-btn js-fs-btn" onclick="toggleFullscreen()" aria-label="进入全屏" aria-pressed="false" title="进入全屏">
+        <svg class="fs-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+        <svg class="fs-icon-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>
+        <span class="fs-label">全屏</span>
       </button>
     </nav>
   </header>
@@ -1822,6 +2038,11 @@ img, svg { display: block; }
       <span class="btn-text">音效</span>
       <span class="sound-dot" aria-hidden="true"></span>
     </button>
+    <button type="button" class="top-btn js-fs-btn" onclick="toggleFullscreen()" aria-label="进入全屏" aria-pressed="false" title="进入全屏">
+      <svg class="fs-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+      <svg class="fs-icon-collapse" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>
+      <span class="btn-text fs-label">全屏</span>
+    </button>
   </div>
 </header>
 
@@ -1931,6 +2152,28 @@ img, svg { display: block; }
     <div class="rules-footer">
       <small>小提示：点数越接近 75 越有底气，但也别忘了对手的暗牌与豹子。</small>
       <button type="button" class="rules-ok" onclick="closeRules()">知道了，开局</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 全屏引导 ============ -->
+<div class="modal-overlay hidden" id="fsGuideModal" onclick="if (event.target === this) closeFullscreenGuide()">
+  <section class="rules-dialog fs-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="fsGuideTitle">
+    <div class="rules-header">
+      <div class="rules-title">
+        <small>FULLSCREEN</small>
+        <h2 id="fsGuideTitle">微信内暂不支持网页全屏</h2>
+      </div>
+      <button type="button" class="modal-close-btn" onclick="closeFullscreenGuide()" aria-label="关闭全屏引导">×</button>
+    </div>
+    <div class="fs-guide-body">
+      <p class="fs-guide-lead" id="fsGuideLead"></p>
+      <ol class="fs-guide-steps" id="fsGuideSteps"></ol>
+      <p class="fs-guide-note hidden" id="fsGuideNote"></p>
+    </div>
+    <div class="rules-footer">
+      <small>切换全屏不会影响牌局进度</small>
+      <button type="button" class="rules-ok" onclick="closeFullscreenGuide()">我知道了</button>
     </div>
   </section>
 </div>
@@ -2044,6 +2287,7 @@ const AVATAR_ART = [
 
 let notificationTimer = null;
 let rulesReturnFocus = null;
+let fsGuideReturnFocus = null;
 
 function formatNumber(value) {
   return Number(value || 0).toLocaleString('zh-CN');
@@ -2897,7 +3141,7 @@ function setLogFilter(filter) {
 function toggleLogHand(num) {
   const logEl = document.getElementById('gameLog');
   const header = logEl ? logEl.querySelector(`[data-log-hand="${num}"] .log-hand-head`) : null;
-  const beforeTop = header ? header.getBoundingClientRect().top : null;
+  const beforeTop = header ? logicalRect(header).top : null;
   if (logUI.openHands.has(num)) {
     logUI.openHands.delete(num);
     logUI.pinned.delete(num);
@@ -2909,7 +3153,7 @@ function toggleLogHand(num) {
   if (logEl && header && beforeTop !== null) {
     const nextHeader = logEl.querySelector(`[data-log-hand="${num}"] .log-hand-head`);
     if (nextHeader) {
-      logEl.scrollTop += nextHeader.getBoundingClientRect().top - beforeTop;
+      logEl.scrollTop += logicalRect(nextHeader).top - beforeTop;
       // 重新渲染会替换按钮，把键盘焦点还给同一局的标题，方便继续展开/收起。
       nextHeader.focus({ preventScroll: true });
     }
@@ -2949,6 +3193,35 @@ function toggleLog(force) {
 // ========================================
 // 通知
 // ========================================
+// 逻辑视口尺寸：手机竖屏自动横屏时 body 被旋转，应以 body 旋转后的尺寸为准
+function viewportBox() {
+  const body = document.body;
+  return { width: body.clientWidth, height: body.clientHeight };
+}
+
+// getBoundingClientRect 返回的是屏幕坐标；body 被旋转时需换算回 body 内部坐标，
+// 才能正确给 position: fixed 的浮层（通知、倒计时）设置 left/top
+function logicalRect(el) {
+  const r = el.getBoundingClientRect();
+  const transform = getComputedStyle(document.body).transform;
+  if (!transform || transform === 'none') {
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+  }
+  const inv = new DOMMatrixReadOnly(transform).inverse();
+  const xs = [];
+  const ys = [];
+  [[r.left, r.top], [r.right, r.top], [r.right, r.bottom], [r.left, r.bottom]].forEach(([x, y]) => {
+    const p = new DOMPoint(x, y).matrixTransform(inv);
+    xs.push(p.x);
+    ys.push(p.y);
+  });
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const right = Math.max(...xs);
+  const bottom = Math.max(...ys);
+  return { left, top, right, bottom, width: right - left, height: bottom - top };
+}
+
 function showNotification(msg, duration) {
   const el = document.getElementById('notification');
   if (!el) return;
@@ -2957,21 +3230,23 @@ function showNotification(msg, duration) {
   const pid = G && G.turnOrder.length ? G.turnOrder[G.turnIndex] : undefined;
   const playerArea = pid !== undefined ? document.querySelector(`.player-area.player-${POSITIONS[pid]}`) : null;
   const table = document.getElementById('table');
-  const compactLayout = window.innerWidth <= 760 && table;
+  const view = viewportBox();
+  // 仅竖屏窄屏走顶部留白方案；矮横屏的奖池在顶部居中，继续用“当前玩家牌下”方案
+  const compactLayout = view.width <= 760 && view.height > 520 && table;
   if (compactLayout) {
     // 窄屏时放在上排两位牌友之间的留白里，避免压住奖池和牌桌中央
     el.style.left = '50%';
-    el.style.top = (table.getBoundingClientRect().top + 9) + 'px';
+    el.style.top = (logicalRect(table).top + 9) + 'px';
   } else if (playerArea) {
-    const rect = playerArea.getBoundingClientRect();
+    const rect = logicalRect(playerArea);
     const cardsRow = playerArea.querySelector('.cards-row');
     let topPos = rect.top + rect.height + 8;
     if (cardsRow && cardsRow.getBoundingClientRect) {
-      const cardsRect = cardsRow.getBoundingClientRect();
+      const cardsRect = logicalRect(cardsRow);
       topPos = cardsRect.bottom + 8;
     }
-    const halfWidth = Math.min(110, window.innerWidth / 2 - 8);
-    const leftPos = Math.min(Math.max(rect.left + rect.width / 2, halfWidth), window.innerWidth - halfWidth);
+    const halfWidth = Math.min(110, view.width / 2 - 8);
+    const leftPos = Math.min(Math.max(rect.left + rect.width / 2, halfWidth), view.width - halfWidth);
     el.style.left = leftPos + 'px';
     el.style.top = topPos + 'px';
   } else {
@@ -3277,13 +3552,14 @@ function showCountdownAt(pid, seconds) {
 
   const anchor = document.querySelector(`.player-${POSITIONS[pid]} .cards-row`);
   if (anchor) {
-    const rect = anchor.getBoundingClientRect();
+    const rect = logicalRect(anchor);
+    const view = viewportBox();
     const boxWidth = 48;
     // 倒计时挂在手牌右上角，避免挡住名字与筹码
     let left = rect.right - 37;
     let top = rect.top - 14;
-    left = Math.min(Math.max(6, left), window.innerWidth - boxWidth - 6);
-    top = Math.min(Math.max(6, top), window.innerHeight - 52);
+    left = Math.min(Math.max(6, left), view.width - boxWidth - 6);
+    top = Math.min(Math.max(6, top), view.height - 52);
     overlay.style.left = left + 'px';
     overlay.style.top = top + 'px';
   }
@@ -4001,6 +4277,141 @@ function closeRules(restoreFocus = true) {
 }
 
 // ========================================
+// 全屏
+// ========================================
+function isWeChatBrowser() {
+  return /MicroMessenger/i.test(navigator.userAgent || '');
+}
+
+function isIOSDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+}
+
+function isIPhoneDevice() {
+  return /iPhone|iPod/i.test(navigator.userAgent || '');
+}
+
+function getFullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function updateFullscreenUI() {
+  const active = !!getFullscreenElement();
+  document.documentElement.classList.toggle('is-fullscreen', active);
+  document.querySelectorAll('.js-fs-btn').forEach((btn) => {
+    const label = btn.querySelector('.fs-label');
+    if (label) label.textContent = active ? '退出全屏' : '全屏';
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.setAttribute('aria-label', active ? '退出全屏' : '进入全屏');
+    btn.setAttribute('title', active ? '退出全屏' : '进入全屏');
+  });
+}
+
+function fullscreenGuideContent(reason) {
+  const ios = isIOSDevice();
+  const iphone = isIPhoneDevice();
+  if (reason === 'wechat') {
+    return {
+      title: '微信内暂不支持网页全屏',
+      lead: '微信内置浏览器不允许普通网页进入全屏。请点击右上角「···」菜单，换到系统浏览器打开后再点「全屏」：',
+      steps: ios
+        ? [
+            '点击右上角「···」',
+            '选择「在 Safari 中打开」',
+            iphone ? '点 Safari 的分享按钮 →「添加到主屏幕」，再从主屏幕打开游戏' : '在 Safari 中点击「全屏」按钮',
+          ]
+        : ['点击右上角「···」', '选择「在浏览器打开」', '在新浏览器中点击「全屏」按钮'],
+      note: iphone
+        ? 'iPhone 的 Safari 也不支持网页元素全屏，添加到主屏幕是全屏打开的最可靠方式。若菜单里没有「在 Safari 中打开」，可以复制链接后粘贴到 Safari。'
+        : '若菜单里没有「在浏览器打开」，可以复制链接后粘贴到系统浏览器。',
+    };
+  }
+  if (reason === 'unsupported') {
+    return {
+      title: '当前浏览器不支持网页全屏',
+      lead: '这个浏览器没有开放网页全屏接口。',
+      steps: iphone
+        ? ['点击 Safari 底部的分享按钮', '选择「添加到主屏幕」', '从主屏幕打开游戏，即可全屏显示']
+        : [],
+      note: iphone ? '也可以直接横屏游玩，游戏会自动适配横屏。' : '建议换用 Chrome、Edge 等浏览器打开；也可以直接横屏游玩。',
+    };
+  }
+  return {
+    title: '未能进入全屏',
+    lead: '浏览器拒绝了这次全屏请求，可能是全屏权限被限制。',
+    steps: [],
+    note: '请再点一次「全屏」；如果仍然不行，可以换用 Chrome、Edge 等浏览器打开。',
+  };
+}
+
+function openFullscreenGuide(reason) {
+  const modal = document.getElementById('fsGuideModal');
+  if (!modal || !modal.classList.contains('hidden')) return;
+  const content = fullscreenGuideContent(reason);
+  const title = document.getElementById('fsGuideTitle');
+  const lead = document.getElementById('fsGuideLead');
+  const steps = document.getElementById('fsGuideSteps');
+  const note = document.getElementById('fsGuideNote');
+  if (title) title.textContent = content.title;
+  if (lead) lead.textContent = content.lead;
+  if (steps) {
+    steps.innerHTML = content.steps
+      .map((text, index) => `<li><span class="fs-step-num">${index + 1}</span><span>${text}</span></li>`)
+      .join('');
+    steps.classList.toggle('hidden', content.steps.length === 0);
+  }
+  if (note) {
+    note.textContent = content.note || '';
+    note.classList.toggle('hidden', !content.note);
+  }
+  fsGuideReturnFocus = document.activeElement;
+  modal.classList.remove('hidden');
+  const closeBtn = modal.querySelector('.modal-close-btn');
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
+}
+
+function closeFullscreenGuide(restoreFocus = true) {
+  const modal = document.getElementById('fsGuideModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  if (restoreFocus && fsGuideReturnFocus && typeof fsGuideReturnFocus.focus === 'function') {
+    fsGuideReturnFocus.focus({ preventScroll: true });
+  }
+  fsGuideReturnFocus = null;
+}
+
+async function toggleFullscreen() {
+  // 微信内置浏览器（X5 / iOS WKWebView）不支持普通网页全屏，直接给出换浏览器指引
+  if (isWeChatBrowser()) {
+    openFullscreenGuide('wechat');
+    return;
+  }
+  const current = getFullscreenElement();
+  try {
+    if (current) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      updateFullscreenUI();
+      return;
+    }
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      await el.requestFullscreen({ navigationUI: 'hide' });
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    } else {
+      // iPhone Safari 等没有元素全屏 API 的浏览器
+      openFullscreenGuide('unsupported');
+      return;
+    }
+  } catch (err) {
+    openFullscreenGuide('failed');
+  }
+  updateFullscreenUI();
+}
+
+// ========================================
 // 初始化
 // ========================================
 window.onload = function() {
@@ -4021,11 +4432,21 @@ window.onload = function() {
   if (gameLogEl) gameLogEl.addEventListener('scroll', onLogScroll, { passive: true });
   renderLog(true);
 
+  // 全屏状态同步（Esc、系统返回键退出全屏时也能恢复按钮状态）
+  document.addEventListener('fullscreenchange', updateFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+  updateFullscreenUI();
+
   window.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     const rules = document.getElementById('rulesModal');
     if (rules && !rules.classList.contains('hidden')) {
       closeRules();
+      return;
+    }
+    const fsGuide = document.getElementById('fsGuideModal');
+    if (fsGuide && !fsGuide.classList.contains('hidden')) {
+      closeFullscreenGuide();
       return;
     }
     const drawer = document.getElementById('logDrawer');
