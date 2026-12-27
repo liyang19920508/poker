@@ -1,7 +1,7 @@
 
 # 填大坑
 
-经典扑克牌游戏，在浏览器中打开 `tiandakeng.html` 即可游玩，无需安装或构建。
+经典扑克牌游戏，运行构建后打开 `dist/tiandakeng.html`（单文件版，已内嵌全部音频）即可游玩，无需安装或启动服务器。
 
 ## 基本设定
 
@@ -108,10 +108,20 @@
 
 | 文件 | 说明 |
 |------|------|
-| `index.html` | 游戏主体，包含全部 HTML/CSS/JS |
+| `index.html` | 开发源文件，包含全部 HTML/CSS/JS，音频仍引用外部文件 |
 | `bgm.mp3` | 背景音乐 |
 | `static/` | 音效文件（下注、弃牌、踢注、结算等） |
+| `dist/tiandakeng.html` | 构建产物：单文件版，全部音频以 base64 内嵌，可直接分享（已加入 `.gitignore`，不提交） |
+| `tools/build-standalone.py` | 把 `index.html` 和音频打包成单文件的脚本 |
 
 ## 如何运行
 
-直接在浏览器中打开 `tiandakeng.html` 即可。无需构建、安装依赖或启动服务器。
+直接游玩：先按下面的命令构建，然后在浏览器中打开 `dist/tiandakeng.html` 即可，无需任何依赖。
+
+修改游戏：改 `index.html`（或 `bgm.mp3`、`static/` 下的音频），然后在项目根目录执行：
+
+```bash
+python3 tools/build-standalone.py
+```
+
+脚本会自动创建 `dist/` 并重新生成 `dist/tiandakeng.html`。该目录已被 `.gitignore` 忽略，不会提交到 git。构建产物不要直接编辑；它的末尾有约 11 万字符的 base64 音频数据，修改时请避开该区域。
