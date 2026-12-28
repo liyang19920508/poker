@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#071a33">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,6 +53,7 @@ html {
   height: 100%;
   background: var(--ink-0);
   -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
 }
 
 body {
@@ -74,11 +75,12 @@ body {
   text-rendering: optimizeLegibility;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button,
 select { font: inherit; }
-button { -webkit-tap-highlight-color: transparent; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 img, svg { display: block; }
 .hidden { display: none !important; }
 .sr-only {
@@ -4415,6 +4417,11 @@ async function toggleFullscreen() {
 // 初始化
 // ========================================
 window.onload = function() {
+  // iOS Safari 会忽略 viewport 的 user-scalable=no，这里再拦截一次双指缩放
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
+    document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+  });
+
   // 初始化选择倍率
   selectedBetMult = 1;
   selectedKickMult = 1;
