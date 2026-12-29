@@ -6,9 +6,9 @@
     python3 tools/build-standalone.py
 
 输入:
-    index.html + bgm.mp3 + static/*.mp3
+    index.html + bgm.mp3 + static/*.mp3 + 图标 + manifest.webmanifest
 输出:
-    dist/tiandakeng.html
+    dist/tiandakeng.html + 图标 + manifest.webmanifest
 
 改动游戏请改 index.html（或拆分后的源码），不要直接改 dist/tiandakeng.html，
 改完重新运行本脚本即可。脚本会在锚点缺失时直接报错，避免静默生成坏文件。
@@ -18,11 +18,14 @@ from pathlib import Path
 import base64
 import mimetypes
 import json
+import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "index.html"
 OUTPUT = ROOT / "dist" / "tiandakeng.html"
+MANIFEST = ROOT / "manifest.webmanifest"
+ICON_FILES = ("apple-touch-icon.png", "icon-192.png", "icon-512.png")
 
 AUDIO_SUFFIXES = {".mp3", ".wav", ".ogg", ".m4a"}
 SKIP_DIRS = {".git", "node_modules"}
@@ -125,15 +128,52 @@ def main() -> int:
         "</script>\n"
     )
 
+    # 主屏幕图标：dist 内会复制真实 PNG；如果只分享单个 HTML，图标文件缺失时退回内嵌图标
+    apple_icon = ROOT / "apple-touch-icon.png"
+    if not apple_icon.exists():
+        raise SystemExit("[build-standalone] 找不到 apple-touch-icon.png")
+    icon_fallback = (
+        '<script id="touch-icon-fallback">\n'
+        "/* 单文件分享时图标文件可能不在旁边，加载失败时退回内嵌图标。 */\n"
+        "(function () {\n"
+        "  var link = document.querySelector('link[rel=\"apple-touch-icon\"]');\n"
+        "  if (!link || typeof Image === 'undefined') return;\n"
+        "  var probe = new Image();\n"
+        "  probe.onerror = function () {\n"
+        "    link.href = " + json.dumps(data_uri(apple_icon)) + ";\n"
+        "  };\n"
+        "  probe.src = link.href;\n"
+        "}());\n"
+        "</script>\n"
+    )
+
     closing = "</body>"
     closing_count = html.count(closing)
     if closing_count != 1:
         raise SystemExit(
             "[build-standalone] 找不到唯一的 </body>（匹配到 %d 处）。" % closing_count
         )
-    html = html.replace(closing, embedded + closing)
+    html = html.replace(closing, embedded + icon_fallback + closing)
 
     OUTPUT.write_bytes(html.encode("utf-8"))
+
+    for name in ICON_FILES:
+        icon_path = ROOT / name
+        if not icon_path.exists():
+            raise SystemExit("[build-standalone] 找不到图标文件 %s" % name)
+        shutil.copyfile(icon_path, OUTPUT.parent / name)
+
+    if not MANIFEST.exists():
+        raise SystemExit("[build-standalone] 找不到 manifest.webmanifest")
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SystemExit("[build-standalone] manifest.webmanifest 不是合法 JSON：%s" % exc)
+    manifest["start_url"] = "./" + OUTPUT.name
+    (OUTPUT.parent / MANIFEST.name).write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
     source_bytes = SOURCE.stat().st_size
     output_bytes = OUTPUT.stat().st_size
@@ -141,11 +181,14 @@ def main() -> int:
     print(
         "[build-standalone] 已生成 %s\n"
         "  内嵌音频: %d 个（原始 %.1f KB）\n"
+        "  图标与清单: %d 个图标 + manifest.webmanifest 已复制到 %s\n"
         "  index.html: %.1f KB -> %s: %.1f KB"
         % (
             OUTPUT.relative_to(ROOT),
             len(audio_files),
             audio_bytes / 1024.0,
+            len(ICON_FILES),
+            OUTPUT.parent.relative_to(ROOT),
             source_bytes / 1024.0,
             OUTPUT.relative_to(ROOT).as_posix(),
             output_bytes / 1024.0,

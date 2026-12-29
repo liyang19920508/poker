@@ -92,6 +92,8 @@
 
 - **牌桌布局**：铺满整个浏览器窗口，自己在页面最下方，四家环绕牌桌
 - **自动横屏**：手机竖屏打开时界面会自动旋转为横屏显示；手机转到横屏后切回正常横屏布局，牌局状态不丢失。矮横屏下大厅、牌桌与操作条会自动紧凑排版，保证一屏可玩
+- **手机触控**：禁用双击/双指缩放，长按文字不会弹出选择或复制菜单
+- **主屏幕图标**：支持添加到主屏幕，iOS 使用 `apple-touch-icon.png`，Android 读取 `manifest.webmanifest`
 - **全屏按钮**：大厅与对局顶栏均可一键进入/退出全屏。微信内置浏览器不支持网页全屏，点击后会引导通过右上角「···」在系统浏览器打开；iPhone Safari 不支持网页元素全屏，会引导添加到主屏幕
 - **剩余扑克**：牌桌角落显示牌池剩余的牌背（窄屏自动隐藏，此时牌池张数显示在奖池下方）
 - **游戏日志**：点击顶栏「日志」按钮打开右侧抽屉，记录所有操作
@@ -113,8 +115,11 @@
 | `index.html` | 开发源文件，包含全部 HTML/CSS/JS，音频仍引用外部文件 |
 | `bgm.mp3` | 背景音乐 |
 | `static/` | 音效文件（下注、弃牌、踢注、结算等） |
+| `apple-touch-icon.png` | iOS 主屏幕图标（180×180） |
+| `icon-192.png` / `icon-512.png` | Android / PWA 主屏幕图标 |
+| `manifest.webmanifest` | 主屏幕应用清单 |
 | `dist/tiandakeng.html` | 构建产物：单文件版，全部音频以 base64 内嵌，可直接分享（已加入 `.gitignore`，不提交） |
-| `tools/build-standalone.py` | 把 `index.html` 和音频打包成单文件的脚本 |
+| `tools/build-standalone.py` | 把 `index.html`、音频、图标和 manifest 打包到 `dist/` 的脚本 |
 
 ## 如何运行
 
@@ -126,4 +131,4 @@
 python3 tools/build-standalone.py
 ```
 
-脚本会自动创建 `dist/` 并重新生成 `dist/tiandakeng.html`。该目录已被 `.gitignore` 忽略，不会提交到 git。构建产物不要直接编辑；它的末尾有约 11 万字符的 base64 音频数据，修改时请避开该区域。
+脚本会自动创建 `dist/` 并重新生成 `dist/tiandakeng.html`，同时把图标和 `manifest.webmanifest` 复制到 `dist/`。如果只分享单个 HTML 文件，iOS 图标会在图标文件缺失时自动使用 HTML 内嵌的备用图标。该目录已被 `.gitignore` 忽略，不会提交到 git。构建产物不要直接编辑；它的末尾有约 11 万字符的 base64 音频数据，修改时请避开该区域。
